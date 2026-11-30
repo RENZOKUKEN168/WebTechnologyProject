@@ -8,7 +8,7 @@
         $accountHref = "admin.php";
         $accountLabel = "Back to admin panel";
     } elseif (!empty($_SESSION["user_id"])) {
-        $accountHref = "index.php";
+        $accountHref = "profile.php";
         $accountLabel = "Signed in as " . htmlspecialchars((string)($_SESSION["username"] ?? ""), ENT_QUOTES, "UTF-8");
         $accountImage = htmlspecialchars((string)($_SESSION["profile_picture"] ?? $accountImage), ENT_QUOTES, "UTF-8");
     }

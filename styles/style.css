@@ -4326,3 +4326,136 @@ html.home-document {
     .header-right:has(.header-logout) input { width: 64px; }
     .header-logout { padding: 5px 10px; }
 }
+
+/* User profile page (profile.php) */
+.account-page {
+    --explore-dark: #1d633d;
+    --explore-light: #f2f7ec;
+    --explore-white: #ffffff;
+}
+
+.account-page header {
+    background: #1d633d;
+    border-bottom-color: #2f7950;
+}
+
+.account-page .brand img {
+    filter: brightness(0) saturate(100%) invert(91%) sepia(13%) saturate(360%) hue-rotate(75deg) brightness(102%) contrast(90%);
+}
+
+.account-page nav a,
+.account-page nav a:hover,
+.account-page nav a[aria-current="page"] {
+    color: var(--explore-white);
+}
+
+.account-page nav a::after {
+    background: var(--explore-light);
+}
+
+.account-page .header-right input {
+    border-color: var(--explore-dark);
+    color: var(--explore-dark);
+}
+
+.account-card {
+    width: min(100% - 40px, 640px);
+    animation: fade-up 0.7s ease-out both;
+}
+
+.account-avatar-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 26px 0 28px;
+}
+
+.account-avatar {
+    display: block;
+    width: 130px;
+    height: 130px;
+    border: 3px solid #cbd8cc;
+    border-radius: 50%;
+    background: #f1f6f0;
+    object-fit: cover;
+}
+
+.account-details {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 30px;
+    padding: 0;
+}
+
+.account-details > div {
+    padding: 12px 16px;
+    border-left: 3px solid #4f936a;
+    border-radius: 0 8px 8px 0;
+    background: #f1f6f0;
+}
+
+.account-details dt {
+    margin-bottom: 4px;
+    color: #52685a;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.account-details dd {
+    margin: 0;
+    color: #173d2b;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.account-actions a {
+    padding: 10px 22px;
+    border: 2px solid #286b46;
+    border-radius: 7px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.account-actions .account-button-primary {
+    background-color: #286b46;
+    color: #ffffff;
+}
+
+.account-actions .account-button-secondary {
+    background-color: #ffffff;
+    color: #286b46;
+}
+
+.account-actions a:hover {
+    box-shadow: 0 0 10px #95c0a1,
+                0 0 20px #95c0a1;
+}
+
+.account-actions a:focus-visible {
+    outline: 3px solid #dcefe2;
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .account-card {
+        padding: 28px 20px;
+    }
+
+    .account-actions a {
+        flex: 1 1 100%;
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .account-card {
+        animation: none;
+    }
+}
