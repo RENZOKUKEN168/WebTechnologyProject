@@ -992,7 +992,8 @@ footer {
 .login-page,
 .register-page,
 .acknowledge-page,
-.enhancement-page {
+.enhancement-page,
+.account-page {
     --explore-dark: #1d633d;
     --explore-light: #f2f7ec;
     --explore-white: #ffffff;
@@ -1005,7 +1006,8 @@ footer {
 .login-page header,
 .register-page header,
 .acknowledge-page header,
-.enhancement-page header { /* Match the Contribution header background and border on Enquiry. */
+.enhancement-page header,
+.account-page header { /* Match the Contribution header background and border on Enquiry. */
     background: #1d633d;
     border-bottom-color: #2f7950;
 }
@@ -1074,7 +1076,8 @@ footer {
 .footer-brand img,
 .register-page .brand img,
 .acknowledge-page .brand img,
-.enhancement-page .brand img {
+.enhancement-page .brand img,
+.account-page .brand img {
     filter: brightness(0) saturate(100%) invert(91%) sepia(13%) saturate(360%) hue-rotate(75deg) brightness(102%) contrast(90%);
 }
 
@@ -1103,7 +1106,9 @@ footer {
 .acknowledge-page nav a,
 .acknowledge-page nav a:hover,
 .enhancement-page nav a,
-.enhancement-page nav a:hover {
+.enhancement-page nav a:hover,
+.account-page nav a,
+.account-page nav a:hover {
     color: var(--explore-white);
 }
 
@@ -1115,7 +1120,8 @@ footer {
 .login-page nav a::after,
 .register-page nav a:after,
 .acknowledge-page nav a:after,
-.enhancement-page nav a:after { /* Match the active-link and hover underline colour. */
+.enhancement-page nav a:after,
+.account-page nav a:after { /* Match the active-link and hover underline colour. */
     background: var(--explore-light);
 }
 
@@ -1127,7 +1133,8 @@ footer {
 .login-page .header-right input,
 .register-page .header-right input,
 .acknowledge-page .header-right input,
-.enhancement-page .header-right input { /* Match the Contribution search field text and border. */
+.enhancement-page .header-right input,
+.account-page .header-right input { /* Match the Contribution search field text and border. */
     border-color: var(--explore-dark);
     color: var(--explore-dark);
 }
@@ -4328,36 +4335,6 @@ html.home-document {
 }
 
 /* User profile page (profile.php) */
-.account-page {
-    --explore-dark: #1d633d;
-    --explore-light: #f2f7ec;
-    --explore-white: #ffffff;
-}
-
-.account-page header {
-    background: #1d633d;
-    border-bottom-color: #2f7950;
-}
-
-.account-page .brand img {
-    filter: brightness(0) saturate(100%) invert(91%) sepia(13%) saturate(360%) hue-rotate(75deg) brightness(102%) contrast(90%);
-}
-
-.account-page nav a,
-.account-page nav a:hover,
-.account-page nav a[aria-current="page"] {
-    color: var(--explore-white);
-}
-
-.account-page nav a::after {
-    background: var(--explore-light);
-}
-
-.account-page .header-right input {
-    border-color: var(--explore-dark);
-    color: var(--explore-dark);
-}
-
 .account-card {
     width: min(100% - 40px, 640px);
     animation: fade-up 0.7s ease-out both;
