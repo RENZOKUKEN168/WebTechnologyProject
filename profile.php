@@ -10,7 +10,11 @@ if (!isset($_SESSION["user_id"])) {
 
 // One-time messages from profile_picture_process.php
 $message = $_SESSION["profile_message"] ?? "";
-$error   = $_SESSION["profile_error"] ?? "";
+$errors  = $_SESSION["profile_error"] ?? [];
+if (!is_array($errors)) {
+    $errors = [$errors];
+}
+$errors = array_filter($errors);
 unset($_SESSION["profile_message"], $_SESSION["profile_error"]);
 
 // Load this user's details from the database (never the password)
@@ -57,12 +61,19 @@ if (!$found) {
 		<?php if ($message !== ""): ?>
 			<p class="account-message"><?php echo htmlspecialchars($message); ?></p>
 		<?php endif; ?>
-		<?php if ($error !== ""): ?>
-			<p class="account-error"><?php echo htmlspecialchars($error); ?></p>
+		<?php if (!empty($errors)): ?>
+			<div class="account-error">
+				<ul>
+					<?php foreach ($errors as $error): ?>
+						<li><?php echo htmlspecialchars($error); ?></li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
 		<?php endif; ?>
 
-		<form class="account-upload" action="profile_picture_process.php" method="post" enctype="multipart/form-data">
+		<form class="account-upload" action="profile_process.php" method="post" enctype="multipart/form-data">
 			<label for="profile_picture">Change profile picture</label>
+			<input type="hidden" name="form_type" value="picture">
 			<input type="file" id="profile_picture" name="profile_picture"
 				   accept="image/jpeg,image/png,image/gif,image/webp" required>
 			<p class="account-upload-hint">JPG, PNG, GIF or WebP, up to 2 MB.</p>
@@ -87,6 +98,41 @@ if (!$found) {
 				<dd><?php echo htmlspecialchars($username); ?></dd>
 			</div>
 		</dl>
+
+		<form class="account-upload" action="profile_process.php" method="post">
+			<h3>Update contact details</h3>
+			<input type="hidden" name="form_type" value="details">
+
+			<label for="contact_number">Contact number</label>
+			<input type="tel" id="contact_number" name="contact_number" maxlength="10"
+				   pattern="\d{1,10}" title="Digits only, maximum 10 digits"
+				   value="<?php echo htmlspecialchars($contact_number); ?>" required>
+
+			<label for="address">Address</label>
+			<input type="text" id="address" name="address" maxlength="100"
+				   value="<?php echo htmlspecialchars($address); ?>" required>
+
+			<button type="submit">Save details</button>
+		</form>
+
+		<form class="account-upload" action="profile_process.php" method="post">
+			<h3>Change password</h3>
+			<input type="hidden" name="form_type" value="password">
+
+			<label for="current_password">Current password</label>
+			<input type="password" id="current_password" name="current_password"
+				   autocomplete="current-password" required>
+
+			<label for="new_password">New password</label>
+			<input type="password" id="new_password" name="new_password"
+				   minlength="8" maxlength="20" autocomplete="new-password" required>
+
+			<label for="confirm_password">Confirm new password</label>
+			<input type="password" id="confirm_password" name="confirm_password"
+				   minlength="8" maxlength="20" autocomplete="new-password" required>
+
+			<button type="submit">Change password</button>
+		</form>
 
 		<p class="account-actions">
 			<a class="account-button-secondary" href="index.php">Back to home</a>

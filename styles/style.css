@@ -4496,3 +4496,52 @@ html.home-document {
     clip-path: none;
     filter: none;
 }
+
+/* Profile edit forms (profile.php) */
+.account-upload h3 {
+    margin: 0 0 6px;
+    color: #173d2b;
+    font-size: 1.1rem;
+}
+
+.account-upload label {
+    display: block;
+    margin: 14px 0 6px;
+    color: #173d2b;
+    font-weight: 700;
+}
+
+.account-upload label:first-child {
+    margin-top: 0;
+}
+
+.account-upload input[type="text"],
+.account-upload input[type="tel"],
+.account-upload input[type="password"] {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd8cc;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #173d2b;
+    font: inherit;
+}
+
+.account-upload input[type="text"]:focus,
+.account-upload input[type="tel"]:focus,
+.account-upload input[type="password"]:focus {
+    outline: none;
+    border-color: #4f936a;
+    box-shadow: 0 0 0 3px #dcefe2;
+}
+
+.account-upload input + button {
+    margin-top: 16px;
+}
+
+.account-error ul {
+    margin: 0;
+    padding-left: 1.2rem;
+}
