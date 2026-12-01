@@ -3,13 +3,27 @@
     include "createdatabase_table.php";
     require "connection.php";
     mysqli_report(MYSQLI_REPORT_OFF);
+    $isLoggedIn = !empty($_SESSION["user_id"]);
+    $userName = "";
+    if ($isLoggedIn) {
+        $nameStmt = mysqli_prepare($conn, "SELECT name FROM `user` WHERE id = ?");
+        if ($nameStmt) {
+            mysqli_stmt_bind_param($nameStmt, "i", $_SESSION["user_id"]);
+            mysqli_stmt_execute($nameStmt);
+            mysqli_stmt_bind_result($nameStmt, $userName);
+            mysqli_stmt_fetch($nameStmt);
+            mysqli_stmt_close($nameStmt);
+        }
+    }
     $formMessage = "";
     $submissionSuccess = false;
-    if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    if ($_SERVER["REQUEST_METHOD"] === "POST" && !$isLoggedIn) {
+    $formMessage = "Please log in to submit a contribution.";
+    } elseif ($_SERVER["REQUEST_METHOD"] === "POST") {
         $contributor = trim((string)($_POST["contributor"] ?? ""));
         $plantname = trim((string)($_POST["plantname"] ?? ""));
         $comments = trim((string)($_POST["comments"] ?? ""));
-        if ($contributor === "" || $plantname === "" || strlen($contributor) > 25 || strlen($plantname) > 25 || strlen($comments) > 5000) {
+        if ($contributor === "" || $plantname === "" || strlen($contributor) > 51 || strlen($plantname) > 25 || strlen($comments) > 5000) {
             $formMessage = "Please check your name, plant name and comment.";
         } else {
             $savedPhotos = [];
@@ -71,8 +85,9 @@
         <h2>Plant Contribution Form</h2>
         <p class="form-intro">Share a plant you have discovered with the Plantify community.</p>
         <?php if ($formMessage !== "" && !$submissionSuccess): ?><p class="admin-error" role="alert"><?= htmlspecialchars($formMessage, ENT_QUOTES, "UTF-8") ?></p><?php endif; ?>
-
-        <form id="form" action="contribute_form.php" method="post" enctype="multipart/form-data">
+        <?php if (!$isLoggedIn && $formMessage === ""): ?><p class="admin-error">You must be <a href="login.php">logged in</a> to submit a contribution.</p><?php endif; ?>
+        
+            <form id="form" action="contribute_form.php" method="post" enctype="multipart/form-data">
 
 
             <p>
@@ -80,10 +95,11 @@
                 <input type="text"
                        id="contributor"
                        name="contributor"
-                       maxlength="25"
+                       maxlength="51"
                        pattern="[A-Za-z ]+"
                        title="Use alphabetic characters only."
                        placeholder="(Required)"
+                       value="<?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?>"
                        required>
             </p>
 

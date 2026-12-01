@@ -38,7 +38,7 @@
             <p class="classification-summary"><strong>Quick summary</strong><span>Choose a level to open its full page.</span></p>
 
             <div class="explore-cards" aria-label="Plant classification levels">
-                <a class="card-link" href="families.html#families-list">
+                <a class="card-link" href="families.php#families-list">
                     <article class="explore-card">
                         <img src="images/explore-families.jpg" alt="A variety of lush tropical leaves">
                         <div class="card-body">
@@ -50,7 +50,7 @@
                     </article>
                 </a>
 
-                <a class="card-link" href="genera.html#genera-list">
+                <a class="card-link" href="genera.php#genera-list">
                     <article class="explore-card">
                         <img src="images/explore-genera.jpg" alt="Small white flowers growing on a leafy shrub">
                         <div class="card-body">
@@ -62,7 +62,7 @@
                     </article>
                 </a>
 
-                <a class="card-link" href="species.html#species-list">
+                <a class="card-link" href="species.php#species-list">
                     <article class="explore-card">
                         <img src="images/explore-species.jpg" alt="A vivid red hibiscus flower among green leaves">
                         <div class="card-body">
@@ -100,22 +100,22 @@
                             <p>Family 01 · Dipterocarp family</p>
                             <h3>Dipterocarpaceae</h3>
                             <span>Rainforest trees recognised for resinous wood and winged fruits.</span>
-                            <a href="families.html#dipterocarpaceae-family">View family details <b aria-hidden="true">↗</b></a>
+                            <a href="families.php#dipterocarpaceae-family">View family details <b aria-hidden="true">↗</b></a>
                         </div>
                     </div>
                     <div class="taxonomy-genera">
                         <section class="taxonomy-genus">
-                            <div class="taxonomy-genus-heading"><span>Genus 01</span><h4><a href="genera.html#vatica-genus">Vatica</a></h4><p>Resinous Asian trees with wing-like fruit sepals.</p></div>
+                            <div class="taxonomy-genus-heading"><span>Genus 01</span><h4><a href="genera.php#vatica-genus">Vatica</a></h4><p>Resinous Asian trees with wing-like fruit sepals.</p></div>
                             <div class="taxonomy-species">
-                                <a href="species.html#vatica-borneensis-species"><span>Species 01</span><i>Vatica borneensis</i><small>Borneo · Near Threatened</small></a>
-                                <a href="species.html#vatica-flavida-species"><span>Species 02</span><i>Vatica flavida</i><small>Malaysia · Critically Endangered</small></a>
+                                <a href="species.php#vatica-borneensis-species"><span>Species 01</span><i>Vatica borneensis</i><small>Borneo · Near Threatened</small></a>
+                                <a href="species.php#vatica-flavida-species"><span>Species 02</span><i>Vatica flavida</i><small>Malaysia · Critically Endangered</small></a>
                             </div>
                         </section>
                         <section class="taxonomy-genus">
-                            <div class="taxonomy-genus-heading"><span>Genus 02</span><h4><a href="genera.html#dipterocarpus-genus">Dipterocarpus</a></h4><p>Tall Asian canopy trees with distinctive two-winged fruits.</p></div>
+                            <div class="taxonomy-genus-heading"><span>Genus 02</span><h4><a href="genera.php#dipterocarpus-genus">Dipterocarpus</a></h4><p>Tall Asian canopy trees with distinctive two-winged fruits.</p></div>
                             <div class="taxonomy-species">
-                                <a href="species.html#dipterocarpus-alatus-species"><span>Species 01</span><i>Dipterocarpus alatus</i><small>Southeast Asian river forests</small></a>
-                                <a href="species.html#dipterocarpus-grandiflorus-species"><span>Species 02</span><i>Dipterocarpus grandiflorus</i><small>Common name · Alakal</small></a>
+                                <a href="species.php#dipterocarpus-alatus-species"><span>Species 01</span><i>Dipterocarpus alatus</i><small>Southeast Asian river forests</small></a>
+                                <a href="species.php#dipterocarpus-grandiflorus-species"><span>Species 02</span><i>Dipterocarpus grandiflorus</i><small>Common name · Alakal</small></a>
                             </div>
                         </section>
                     </div>
@@ -128,22 +128,22 @@
                             <p>Family 02 · Laurel family</p>
                             <h3>Lauraceae</h3>
                             <span>Aromatic evergreen trees and shrubs rich in fragrant oils.</span>
-                            <a href="families.html#lauraceae-family">View family details <b aria-hidden="true">↗</b></a>
+                            <a href="families.php#lauraceae-family">View family details <b aria-hidden="true">↗</b></a>
                         </div>
                     </div>
                     <div class="taxonomy-genera">
                         <section class="taxonomy-genus">
-                            <div class="taxonomy-genus-heading"><span>Genus 01</span><h4><a href="genera.html#actinodaphne-genus">Actinodaphne</a></h4><p>Aromatic laurels with clustered leaves and small drupes.</p></div>
+                            <div class="taxonomy-genus-heading"><span>Genus 01</span><h4><a href="genera.php#actinodaphne-genus">Actinodaphne</a></h4><p>Aromatic laurels with clustered leaves and small drupes.</p></div>
                             <div class="taxonomy-species">
-                                <a href="species.html#actinodaphne-mushaensis-species"><span>Species 01</span><i>Actinodaphne mushaensis</i><small>Range · Taiwan</small></a>
-                                <a href="species.html#actinodaphne-wightiana-species"><span>Species 02</span><i>Actinodaphne wightiana</i><small>Range · Southern India</small></a>
+                                <a href="species.php#actinodaphne-mushaensis-species"><span>Species 01</span><i>Actinodaphne mushaensis</i><small>Range · Taiwan</small></a>
+                                <a href="species.php#actinodaphne-wightiana-species"><span>Species 02</span><i>Actinodaphne wightiana</i><small>Range · Southern India</small></a>
                             </div>
                         </section>
                         <section class="taxonomy-genus">
-                            <div class="taxonomy-genus-heading"><span>Genus 02</span><h4><a href="genera.html#endiandra-genus">Endiandra</a></h4><p>Rainforest trees bearing fleshy, single-seeded fruits.</p></div>
+                            <div class="taxonomy-genus-heading"><span>Genus 02</span><h4><a href="genera.php#endiandra-genus">Endiandra</a></h4><p>Rainforest trees bearing fleshy, single-seeded fruits.</p></div>
                             <div class="taxonomy-species">
-                                <a href="species.html#endiandra-sieberi-species"><span>Species 01</span><i>Endiandra sieberi</i><small>Common name · Hard corkwood</small></a>
-                                <a href="species.html#endiandra-discolor-species"><span>Species 02</span><i>Endiandra discolor</i><small>Common name · Domatia tree</small></a>
+                                <a href="species.php#endiandra-sieberi-species"><span>Species 01</span><i>Endiandra sieberi</i><small>Common name · Hard corkwood</small></a>
+                                <a href="species.php#endiandra-discolor-species"><span>Species 02</span><i>Endiandra discolor</i><small>Common name · Domatia tree</small></a>
                             </div>
                         </section>
                     </div>
@@ -156,22 +156,22 @@
                             <p>Family 03 · Torchwood family</p>
                             <h3>Burseraceae</h3>
                             <span>Tropical woody plants known for aromatic bark and resins.</span>
-                            <a href="families.html#burseraceae-family">View family details <b aria-hidden="true">↗</b></a>
+                            <a href="families.php#burseraceae-family">View family details <b aria-hidden="true">↗</b></a>
                         </div>
                     </div>
                     <div class="taxonomy-genera">
                         <section class="taxonomy-genus">
-                            <div class="taxonomy-genus-heading"><span>Genus 01</span><h4><a href="genera.html#canarium-genus">Canarium</a></h4><p>Resinous tropical trees valued for fruit, oils and timber.</p></div>
+                            <div class="taxonomy-genus-heading"><span>Genus 01</span><h4><a href="genera.php#canarium-genus">Canarium</a></h4><p>Resinous tropical trees valued for fruit, oils and timber.</p></div>
                             <div class="taxonomy-species">
-                                <a href="species.html#canarium-album-species"><span>Species 01</span><i>Canarium album</i><small>Common name · Chinese olive</small></a>
-                                <a href="species.html#canarium-australasicum-species"><span>Species 02</span><i>Canarium australasicum</i><small>Common name · Brown cudgerie</small></a>
+                                <a href="species.php#canarium-album-species"><span>Species 01</span><i>Canarium album</i><small>Common name · Chinese olive</small></a>
+                                <a href="species.php#canarium-australasicum-species"><span>Species 02</span><i>Canarium australasicum</i><small>Common name · Brown cudgerie</small></a>
                             </div>
                         </section>
                         <section class="taxonomy-genus">
-                            <div class="taxonomy-genus-heading"><span>Genus 02</span><h4><a href="genera.html#dacryodes-genus">Dacryodes</a></h4><p>Evergreen trees with aromatic resin and fleshy drupes.</p></div>
+                            <div class="taxonomy-genus-heading"><span>Genus 02</span><h4><a href="genera.php#dacryodes-genus">Dacryodes</a></h4><p>Evergreen trees with aromatic resin and fleshy drupes.</p></div>
                             <div class="taxonomy-species">
-                                <a href="species.html#dacryodes-excelsa-species"><span>Species 01</span><i>Dacryodes excelsa</i><small>Common name · Gommier</small></a>
-                                <a href="species.html#dacryodes-rostrata-species"><span>Species 02</span><i>Dacryodes rostrata</i><small>Region · Southeast Asia</small></a>
+                                <a href="species.php#dacryodes-excelsa-species"><span>Species 01</span><i>Dacryodes excelsa</i><small>Common name · Gommier</small></a>
+                                <a href="species.php#dacryodes-rostrata-species"><span>Species 02</span><i>Dacryodes rostrata</i><small>Region · Southeast Asia</small></a>
                             </div>
                         </section>
                     </div>
@@ -184,22 +184,22 @@
                             <p>Family 04 · Nutmeg family</p>
                             <h3>Myristicaceae</h3>
                             <span>Tropical evergreen trees with aromatic sap and fleshy fruits.</span>
-                            <a href="families.html#myristicaceae-family">View family details <b aria-hidden="true">↗</b></a>
+                            <a href="families.php#myristicaceae-family">View family details <b aria-hidden="true">↗</b></a>
                         </div>
                     </div>
                     <div class="taxonomy-genera">
                         <section class="taxonomy-genus">
-                            <div class="taxonomy-genus-heading"><span>Genus 01</span><h4><a href="genera.html#horsfieldia-genus">Horsfieldia</a></h4><p>Nutmeg relatives whose fruits reveal brightly coloured arils.</p></div>
+                            <div class="taxonomy-genus-heading"><span>Genus 01</span><h4><a href="genera.php#horsfieldia-genus">Horsfieldia</a></h4><p>Nutmeg relatives whose fruits reveal brightly coloured arils.</p></div>
                             <div class="taxonomy-species">
-                                <a href="species.html#horsfieldia-irya-species"><span>Species 01</span><i>Horsfieldia irya</i><small>Region · Tropical Asia</small></a>
-                                <a href="species.html#horsfieldia-superba-species"><span>Species 02</span><i>Horsfieldia superba</i><small>Region · Southeast Asia</small></a>
+                                <a href="species.php#horsfieldia-irya-species"><span>Species 01</span><i>Horsfieldia irya</i><small>Region · Tropical Asia</small></a>
+                                <a href="species.php#horsfieldia-superba-species"><span>Species 02</span><i>Horsfieldia superba</i><small>Region · Southeast Asia</small></a>
                             </div>
                         </section>
                         <section class="taxonomy-genus">
-                            <div class="taxonomy-genus-heading"><span>Genus 02</span><h4><a href="genera.html#knema-genus">Knema</a></h4><p>Asian evergreens with reddish sap and arillate seeds.</p></div>
+                            <div class="taxonomy-genus-heading"><span>Genus 02</span><h4><a href="genera.php#knema-genus">Knema</a></h4><p>Asian evergreens with reddish sap and arillate seeds.</p></div>
                             <div class="taxonomy-species">
-                                <a href="species.html#knema-attenuata-species"><span>Species 01</span><i>Knema attenuata</i><small>Common name · Wild nutmeg</small></a>
-                                <a href="species.html#knema-conferta-species"><span>Species 02</span><i>Knema conferta</i><small>Region · Tropical Asia</small></a>
+                                <a href="species.php#knema-attenuata-species"><span>Species 01</span><i>Knema attenuata</i><small>Common name · Wild nutmeg</small></a>
+                                <a href="species.php#knema-conferta-species"><span>Species 02</span><i>Knema conferta</i><small>Region · Tropical Asia</small></a>
                             </div>
                         </section>
                     </div>
