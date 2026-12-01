@@ -67,7 +67,7 @@
                     </tr>
                     <tr>
                         <td>Fun Facts</td>
-                        <td><a href="https://www.youtube.com/shorts/zqMyIkc6VYw">Are you all alright? No, you are all left ✌️😂😂😂</a></td>
+                        <td>I enjoy finding the best food deals, sometimes probably more than I should.</a></td>
                     </tr>
                 </tbody>
                 <tfoot>
