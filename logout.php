@@ -1,7 +1,12 @@
 <?php
 include "session.inc";
 $_SESSION = [];
+if (ini_get("session.use_cookies")) {
+    $p = session_get_cookie_params();
+    setcookie(session_name(), "", time() - 42000, $p["path"], $p["domain"], $p["secure"], $p["httponly"]);
+}
 session_destroy();
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -15,7 +20,7 @@ session_destroy();
 <body class="login-page logout-page">
     <?php include "header.php"; ?>
     <main class="logout-card">
-        <h1>Logout Successfull</h1>
+        <h1>Logout Successful</h1>
         <p>You have been logged out. You will return to the login page in 5 seconds.</p>
         <a class="logout-ok" href="login.php">OK</a>
     </main>

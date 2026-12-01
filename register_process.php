@@ -2,6 +2,7 @@
 include "session.inc";
 include "createdatabase_table.php";
 require "connection.php";
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 // only accept data from the register.php
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
@@ -47,6 +48,10 @@ if (!preg_match("/^\d{5}$/", $postcode)) {
     $errors[] = "Postcode must be exactly 5 digits.";
 }
 
+if (strtolower($username) === "admin") {
+    $errors[] = "That username is reserved.";
+}
+
 // checks if username is already taken
 if (empty($errors)) {
     $check = mysqli_prepare($conn, "SELECT id FROM `user` WHERE username = ?");
@@ -70,30 +75,15 @@ if (empty($errors)) {
     $address = $street_address . ", " . $city . ", " . $postcode . " " . $state;
 
     try {
-        mysqli_begin_transaction($conn);
-
-        // register table
-        $stmt = mysqli_prepare($conn,
-            "INSERT INTO register
-             (firstname, lastname, phone, street_address, city, state, postcode)
-             VALUES (?, ?, ?, ?, ?, ?, ?)");
-        mysqli_stmt_bind_param($stmt, "sssssss",
-            $firstname, $lastname, $phone, $street_address, $city, $state, $postcode);
-        mysqli_stmt_execute($stmt);
-        mysqli_stmt_close($stmt);
-
         $stmt2 = mysqli_prepare($conn,
-            "INSERT INTO `user` (name, contact_number, address, username, password)
-             VALUES (?, ?, ?, ?, ?)");
+            "INSERT INTO `user` (name, contact_number, address, username, password, role)
+             VALUES (?, ?, ?, ?, ?, 'user')");
         mysqli_stmt_bind_param($stmt2, "sssss",
             $name, $phone, $address, $username, $password_hash);
         mysqli_stmt_execute($stmt2);
         mysqli_stmt_close($stmt2);
-
-        mysqli_commit($conn);
         $success = true;
-    } catch (mysqli_sql_exception $e) {
-        mysqli_rollback($conn);
+} catch (mysqli_sql_exception $e) {
         $errors[] = "Sorry, your registration could not be saved. Please try again later.";
     }
 }

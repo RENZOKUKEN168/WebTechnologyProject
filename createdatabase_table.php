@@ -69,7 +69,8 @@ $tables = [
     contact_number VARCHAR(10) NOT NULL,
     address VARCHAR(100) NOT NULL,
     username VARCHAR(50) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL
+    password VARCHAR(255) NOT NULL,
+    role ENUM('user','admin') NOT NULL DEFAULT 'user'
     )"
 ];
 
@@ -92,6 +93,17 @@ foreach ($contributeColumns as $column => $sql) {
             die("Error updating contribute table: " . mysqli_error($conn));
         }
     }
+}
+
+$userRole = mysqli_query($conn, "SHOW COLUMNS FROM `user` LIKE 'role'");
+if ($userRole && mysqli_num_rows($userRole) === 0) {
+    mysqli_query($conn, "ALTER TABLE `user` ADD COLUMN role ENUM('user','admin') NOT NULL DEFAULT 'user'");
+}
+
+$contribCol = mysqli_query($conn, "SHOW COLUMNS FROM contribute LIKE 'contributor'");
+$contribDef = $contribCol ? mysqli_fetch_assoc($contribCol) : null;
+if ($contribDef && stripos((string)$contribDef["Type"], "varchar(25)") === 0) {
+    mysqli_query($conn, "ALTER TABLE contribute MODIFY contributor VARCHAR(51) NOT NULL");
 }
 
 $registerRole = mysqli_query($conn, "SHOW COLUMNS FROM register LIKE 'role'");
@@ -142,8 +154,22 @@ if ($legacyPhotoColumn && mysqli_num_rows($legacyPhotoColumn) > 0) {
     );
 }
 
-if (!mysqli_query($conn, "INSERT IGNORE INTO admin (username, password) VALUES ('admin', 'admin')")) {
-    die("Error creating default admin account: " . mysqli_error($conn));
+// Default administrator (username admin). Change this password after first login.
+$adminHash = password_hash("admin", PASSWORD_DEFAULT);
+$seed = mysqli_prepare($conn, "INSERT IGNORE INTO admin (username, password) VALUES ('admin', ?)");
+mysqli_stmt_bind_param($seed, "s", $adminHash);
+mysqli_stmt_execute($seed);
+mysqli_stmt_close($seed);
+// Upgrade any old plain-text admin password to a hash (each row keeps its own password).
+$legacy = mysqli_query($conn, "SELECT id, password FROM admin WHERE password NOT LIKE '\\$2y\\$%'");
+if ($legacy) {
+    while ($row = mysqli_fetch_assoc($legacy)) {
+        $rehash = mysqli_prepare($conn, "UPDATE admin SET password = ? WHERE id = ?");
+        $newHash = password_hash($row["password"], PASSWORD_DEFAULT);
+        mysqli_stmt_bind_param($rehash, "si", $newHash, $row["id"]);
+        mysqli_stmt_execute($rehash);
+        mysqli_stmt_close($rehash);
+    }
 }
 
 mysqli_close($conn);

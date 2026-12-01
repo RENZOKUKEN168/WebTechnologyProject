@@ -30,10 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             mysqli_stmt_execute($adminStmt);$adminResult = mysqli_stmt_get_result($adminStmt);$adminAccount = $adminResult ? mysqli_fetch_assoc($adminResult) : null;
             mysqli_stmt_close($adminStmt);
 
-            if ($adminAccount && (
-                password_verify($password, (string)$adminAccount["password"]) ||
-                strcasecmp((string)$adminAccount["password"], $password) === 0
-            )) {
+            if ($adminAccount && password_verify($password, (string)$adminAccount["password"])) {
                 session_regenerate_id(true);
                 $_SESSION["user_id"] = $adminAccount["username"];
                 $_SESSION["username"] = $adminAccount["username"];
@@ -46,25 +43,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
 
         // Regular member credentials are stored in the user table.
-        $userStmt = mysqli_prepare($conn, "SELECT id, name, username, password, profile_picture FROM `user` WHERE username = ? LIMIT 1");
+        $userStmt = mysqli_prepare($conn, "SELECT id, name, username, password, profile_picture, role FROM `user` WHERE username = ? LIMIT 1");
         if ($userStmt) {
             mysqli_stmt_bind_param($userStmt, "s", $username);
             mysqli_stmt_execute($userStmt);$userResult = mysqli_stmt_get_result($userStmt);$userAccount = $userResult ? mysqli_fetch_assoc($userResult) : null;
             mysqli_stmt_close($userStmt);
 
-            if ($userAccount && (
-                password_verify($password, (string)$userAccount["password"]) ||
-                hash_equals((string)$userAccount["password"], $password)
-            )) {
+            if ($userAccount && password_verify($password, (string)$userAccount["password"])) {
                 session_regenerate_id(true);
                 $_SESSION["user_id"] = (int)$userAccount["id"];
                 $_SESSION["username"] = $userAccount["username"];
                 $_SESSION["name"] = $userAccount["name"];
                 $_SESSION["profile_picture"] = $userAccount["profile_picture"];
-                $_SESSION["role"] = "user";
+                $_SESSION["role"] = ($userAccount["role"] === "admin") ? "admin" : "user";
                 $_SESSION["auth_source"] = "user_table";
                 mysqli_close($conn);
-                header("Location: index.php");
+                header("Location: " . ($_SESSION["role"] === "admin" ? "admin.php" : "index.php"));
                 exit;
             }
         }
