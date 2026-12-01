@@ -4,6 +4,7 @@
     $accountLabel = "Login";
     $accountImage = "images/user/unknown.png";
     $logoutLink = "";
+    $accountImageClass = "";
     if (($_SESSION["role"] ?? "") === "admin") {
         $accountHref = "admin.php";
         $accountLabel = "Back to admin panel";
@@ -11,6 +12,7 @@
         $accountHref = "profile.php";
         $accountLabel = "Signed in as " . htmlspecialchars((string)($_SESSION["username"] ?? ""), ENT_QUOTES, "UTF-8");
         $accountImage = htmlspecialchars((string)($_SESSION["profile_picture"] ?? $accountImage), ENT_QUOTES, "UTF-8");
+        $accountImageClass = ($accountImage === "images/user/unknown.png") ? "" : "header-avatar";
     }
     if (!empty($_SESSION["user_id"])) {
         $logoutLink = "<a class='header-logout' href='logout.php'>Log out</a>";
@@ -49,7 +51,7 @@
         <div class='header-right'>
             <input type='search' aria-label='Search Plantify' placeholder='Search'>
             <a class='header-account' href='$accountHref' aria-label='$accountLabel' title='$accountLabel'>
-                <img src='$accountImage' alt='' width='44' height='44'>
+                <img class='$accountImageClass' src='$accountImage' alt=''>
             </a>
             $logoutLink
         </div>

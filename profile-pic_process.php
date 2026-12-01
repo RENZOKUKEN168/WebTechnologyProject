@@ -30,7 +30,7 @@ function fail($message) {
     exit;
 }
 
-// ---------- 1. Check the upload itself ----------
+// Check the upload 
 if (!isset($_FILES["profile_picture"]) || $_FILES["profile_picture"]["error"] === UPLOAD_ERR_NO_FILE) {
     fail("Please choose a picture to upload.");
 }
@@ -47,14 +47,14 @@ if ($file["size"] > $max_size) {
     fail("That picture is too large. The maximum size is 2 MB.");
 }
 
-// ---------- 2. Check it is really an image (not just named like one) ----------
+// Check if jpg/png/gif/webp 
 $info = @getimagesize($file["tmp_name"]);
 if ($info === false || !isset($allowed[$info["mime"]])) {
     fail("The file must be a JPG, PNG, GIF or WebP image.");
 }
 $extension = $allowed[$info["mime"]];
 
-// ---------- 3. Move it into uploads/profile-pic/ with a safe, unique name ----------
+// Move it into uploads/profile-pic/ with a unique name
 if (!is_dir($upload_dir) && !mkdir($upload_dir, 0755, true)) {
     fail("The upload folder could not be created.");
 }
@@ -66,7 +66,7 @@ if (!move_uploaded_file($file["tmp_name"], $new_path)) {
     fail("The picture could not be saved. Please try again.");
 }
 
-// ---------- 4. Remember the new picture in the database ----------
+// Remember the new picture in the database
 try {
     // Find the old picture first so it can be deleted afterwards
     $stmt = mysqli_prepare($conn, "SELECT profile_picture FROM `user` WHERE id = ?");
@@ -87,7 +87,7 @@ try {
 
 mysqli_close($conn);
 
-// ---------- 5. Delete the previous uploaded picture (never the default image) ----------
+// Delete the previous uploaded picture
 if (!empty($old_picture)
     && strpos($old_picture, $upload_dir) === 0
     && basename($old_picture) === substr($old_picture, strlen($upload_dir))

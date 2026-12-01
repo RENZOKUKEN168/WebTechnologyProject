@@ -4490,3 +4490,9 @@ html.home-document {
     background: #fde7e4;
     color: #78271f;
 }
+
+.header-account img.header-avatar {
+    border-radius: 50%;
+    clip-path: none;
+    filter: none;
+}
