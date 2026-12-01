@@ -30,9 +30,9 @@ if (!$found) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<meta charset="utf-8"/>
+	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="description" content="Your Plantify profile" />
+	<meta name="description" content="Your Plantify profile" >
 	<title>My Profile</title>
 	<link rel="stylesheet" href="styles/style.css">
 </head>
