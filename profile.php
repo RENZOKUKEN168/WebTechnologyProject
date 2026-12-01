@@ -8,6 +8,11 @@ if (!isset($_SESSION["user_id"])) {
     exit;
 }
 
+// One-time messages from profile_picture_process.php
+$message = $_SESSION["profile_message"] ?? "";
+$error   = $_SESSION["profile_error"] ?? "";
+unset($_SESSION["profile_message"], $_SESSION["profile_error"]);
+
 // Load this user's details from the database (never the password)
 $stmt = mysqli_prepare($conn,
     "SELECT profile_picture, name, contact_number, address, username
@@ -46,9 +51,23 @@ if (!$found) {
 		<div class="account-avatar-wrap">
 			<img class="account-avatar"
 				 src="<?php echo htmlspecialchars($profile_picture); ?>"
-				 alt="Profile picture of <?php echo htmlspecialchars($name); ?>"
-				 width="130" height="130">
+				 alt="Profile picture of <?php echo htmlspecialchars($name); ?>">
 		</div>
+
+		<?php if ($message !== ""): ?>
+			<p class="account-message"><?php echo htmlspecialchars($message); ?></p>
+		<?php endif; ?>
+		<?php if ($error !== ""): ?>
+			<p class="account-error"><?php echo htmlspecialchars($error); ?></p>
+		<?php endif; ?>
+
+		<form class="account-upload" action="profile_picture_process.php" method="post" enctype="multipart/form-data">
+			<label for="profile_picture">Change profile picture</label>
+			<input type="file" id="profile_picture" name="profile_picture"
+				   accept="image/jpeg,image/png,image/gif,image/webp" required>
+			<p class="account-upload-hint">JPG, PNG, GIF or WebP, up to 2 MB.</p>
+			<button type="submit">Save picture</button>
+		</form>
 
 		<dl class="account-details">
 			<div>

@@ -4436,3 +4436,57 @@ html.home-document {
         animation: none;
     }
 }
+
+/* Profile picture upload (profile.php) */
+.account-upload {
+    margin: 0 0 30px;
+    padding: 16px;
+    border: 1px solid #d9e3da;
+    border-radius: 10px;
+    background: #f8faf7;
+}
+
+.account-upload-hint {
+    margin: 8px 0 14px;
+    color: #68786c;
+    font-size: 0.85rem;
+}
+
+.account-upload button {
+    padding: 10px 22px;
+    border: 2px solid #286b46;
+    border-radius: 7px;
+    background-color: #286b46;
+    color: #ffffff;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.account-upload button:hover {
+    box-shadow: 0 0 10px #95c0a1,
+                0 0 20px #95c0a1;
+}
+
+.account-upload button:focus-visible {
+    outline: 3px solid #dcefe2;
+    outline-offset: 3px;
+}
+
+.account-message,
+.account-error {
+    margin: 0 0 20px;
+    padding: 0.8rem 1rem;
+    border-radius: 0.4rem;
+}
+
+.account-message {
+    background: #e2f3e5;
+    color: #164a2d;
+}
+
+.account-error {
+    background: #fde7e4;
+    color: #78271f;
+}
