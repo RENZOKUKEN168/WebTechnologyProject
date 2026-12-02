@@ -102,44 +102,70 @@ mysqli_close($conn);
 </head>
 <body class="enquiry-page">
 	<?php include("header.php"); ?>
+		<main class="account-card">
+		<?php if ($success): ?>
 
-	<h1>Plantify</h1>
+			<h2>Enquiry Received</h2>
+			<p class="form-intro">Thank you, <?php echo htmlspecialchars($firstname) . ' ' . htmlspecialchars($lastname); ?>. Your enquiry has been saved.</p>
 
-	<?php if ($success): ?>
+			<dl class="account-details">
+				<div>
+					<dt>Email</dt>
+					<dd><?php echo htmlspecialchars($email); ?></dd>
+				</div>
+				<div>
+					<dt>Phone number</dt>
+					<dd><?php echo htmlspecialchars($phone); ?></dd>
+				</div>
+				<?php if ($family !== ""): ?>
+				<div>
+					<dt>Family</dt>
+					<dd><?php echo htmlspecialchars($family); ?></dd>
+				</div>
+				<?php endif; ?>
+				<?php if ($genus !== ""): ?>
+				<div>
+					<dt>Genus</dt>
+					<dd><?php echo htmlspecialchars($genus); ?></dd>
+				</div>
+				<?php endif; ?>
+				<?php if ($species !== ""): ?>
+				<div>
+					<dt>Species</dt>
+					<dd><?php echo htmlspecialchars($species); ?></dd>
+				</div>
+				<?php endif; ?>
+				<?php if ($comment !== ""): ?>
+				<div>
+					<dt>Comment</dt>
+					<dd><?php echo nl2br(htmlspecialchars($comment)); ?></dd>
+				</div>
+				<?php endif; ?>
+			</dl>
 
-		<h2>Plantify Enquiry Confirmation page</h2>
+			<p class="account-actions">
+				<a class="account-button-secondary" href="index.php">Back to home</a>
+				<a class="account-button-primary" href="enquiry.php">Send another enquiry</a>
+			</p>
 
-		<fieldset class="enquiry-form">
-			<legend>Your Enquiry</legend>
-			<p>Thank you <?php echo htmlspecialchars($firstname) . ' ' . htmlspecialchars($lastname); ?>.</p>
-			<p>Your enquiry has been saved. Your details are as follows: </p>
-			<p>Email: <?php echo htmlspecialchars($email); ?></p>
-			<p>Phone number: <?php echo htmlspecialchars($phone); ?></p>
-			<?php if ($family !== ""): ?><p>Family: <?php echo htmlspecialchars($family); ?></p><?php endif; ?>
-			<?php if ($genus !== ""): ?><p>Genus: <?php echo htmlspecialchars($genus); ?></p><?php endif; ?>
-			<?php if ($species !== ""): ?><p>Species: <?php echo htmlspecialchars($species); ?></p><?php endif; ?>
-			<?php if ($comment !== ""): ?><p>Comment: <?php echo nl2br(htmlspecialchars($comment)); ?></p><?php endif; ?>
-		</fieldset>
+		<?php else: ?>
 
-		<p><a href="enquiry.php">Send another enquiry</a></p>
+			<h2>Enquiry Failed</h2>
 
-	<?php else: ?>
+			<div class="account-error">
+				<ul>
+					<?php foreach ($errors as $error): ?>
+						<li><?php echo htmlspecialchars($error); ?></li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
 
-		<h2>Enquiry Failed</h2>
+			<p class="account-actions">
+				<a class="account-button-primary" href="enquiry.php">Back to the enquiry form</a>
+			</p>
 
-		<fieldset class="enquiry-form">
-			<legend>Please fix the following</legend>
-			<ul>
-				<?php foreach ($errors as $error): ?>
-					<li><?php echo htmlspecialchars($error); ?></li>
-				<?php endforeach; ?>
-			</ul>
-		</fieldset>
-
-		<p><a href="enquiry.php">Go back to the enquiry form</a></p>
-
-	<?php endif; ?>
-
+		<?php endif; ?>
+	</main>
 	<?php include("footer.php"); ?>
 </body>
 </html>
