@@ -130,6 +130,32 @@ $members = mysqli_query($conn, "SELECT id, name, contact_number, address, userna
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Members | Plantify Admin</title>
     <link rel="stylesheet" href="styles/style.css?v=admin-members-crud-1">
+    <style>
+        /* Add / edit user form: one field per row */
+        body.admin-page .admin-shell form.admin-form {
+            display: grid !important;
+            grid-template-columns: 1fr !important;
+            gap: 18px !important;
+            max-width: 560px;
+        }
+        body.admin-page .admin-shell form.admin-form label {
+            display: flex !important;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+            margin: 0;
+        }
+        body.admin-page .admin-shell form.admin-form input,
+        body.admin-page .admin-shell form.admin-form select,
+        body.admin-page .admin-shell form.admin-form textarea {
+            width: 100% !important;
+            box-sizing: border-box;
+            margin: 0;
+        }
+        body.admin-page .admin-shell form.admin-form .admin-actions {
+            display: flex; gap: 14px; align-items: center;
+        }
+    </style>
 </head>
 <body class="admin-page">
 <?php include "admin_header.php"; ?>
