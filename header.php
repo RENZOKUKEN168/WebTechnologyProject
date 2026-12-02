@@ -1,4 +1,13 @@
 <?php
+    // Anti-spam: visitors blocked for repeated enquiry submissions cannot use the site for a while
+    require_once "antispam.php";
+        if (($_SESSION["role"] ?? "") !== "admin") {
+        $spamSecondsLeft = spam_seconds_left();
+        if ($spamSecondsLeft > 0) {
+            spam_show_block_page($spamSecondsLeft, false);
+        }
+    }
+
     // The account button depends on who is logged in.
     $accountHref = "login.php";
     $accountLabel = "Login";

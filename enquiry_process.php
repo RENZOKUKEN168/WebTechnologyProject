@@ -12,6 +12,13 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit;
 }
 
+// anti-spam: count this submission and stop if the visitor is blocked
+require_once "antispam.php";
+$spamSecondsLeft = spam_record_attempt();
+if ($spamSecondsLeft > 0) {
+    spam_show_block_page($spamSecondsLeft, true);
+}
+
 $firstname = trim($_POST["firstname"] ?? "");
 $lastname  = trim($_POST["lastname"] ?? "");
 $email     = trim($_POST["email"] ?? "");

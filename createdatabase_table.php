@@ -71,6 +71,13 @@ $tables = [
     username VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     role ENUM('user','admin') NOT NULL DEFAULT 'user'
+    )",
+
+    "spam_block" => "CREATE TABLE IF NOT EXISTS spam_block (
+    ip VARCHAR(45) NOT NULL PRIMARY KEY,
+    attempts INT NOT NULL DEFAULT 0,
+    window_start INT UNSIGNED NOT NULL,
+    blocked_until INT UNSIGNED NOT NULL DEFAULT 0
     )"
 ];
 
