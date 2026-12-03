@@ -2,13 +2,11 @@
 session_start();
 require "connection.php";
 
-// Only logged-in users may see this page
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
 }
 
-// One-time messages from profile_picture_process.php
 $message = $_SESSION["profile_message"] ?? "";
 $errors  = $_SESSION["profile_error"] ?? [];
 if (!is_array($errors)) {
@@ -17,7 +15,6 @@ if (!is_array($errors)) {
 $errors = array_filter($errors);
 unset($_SESSION["profile_message"], $_SESSION["profile_error"]);
 
-// Load this user's details from the database (never the password)
 $stmt = mysqli_prepare($conn,
     "SELECT profile_picture, name, contact_number, address, username
      FROM `user` WHERE id = ?");
@@ -28,7 +25,7 @@ $found = mysqli_stmt_fetch($stmt);
 mysqli_stmt_close($stmt);
 mysqli_close($conn);
 
-// The account no longer exists (for example it was deleted): end the session
+
 if (!$found) {
     session_unset();
     session_destroy();
