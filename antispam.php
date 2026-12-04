@@ -101,24 +101,30 @@ function spam_show_block_page($secondsLeft, $fullPage)
         http_response_code(429);
         header("Retry-After: " . (int) $secondsLeft);
     }
+?>
+<?php if ($fullPage): ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Disabled</title>
+    <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+<?php endif; ?>
 
-    if ($fullPage) {
-        echo '<!DOCTYPE html>';
-        echo '<html lang="en"><head>';
-        echo '<meta charset="utf-8">';
-        echo '<meta name="viewport" content="width=device-width, initial-scale=1.0">';
-        echo '<title>Access Disabled</title>';
-        echo '<link rel="stylesheet" href="styles/style.css">';
-        echo '</head><body>';
-    }
+    <main class="spam-block">
+        <h1>Access temporarily disabled</h1>
+        <p>We received too many enquiry submissions from your connection in a short time,
+           so access to Plantify has been disabled for a while.</p>
+        <p>Please try again in about <?= $minutes ?> <?= $unit ?>.</p>
+    </main>
 
-    echo '<main class="spam-block">';
-    echo '<h1>Access temporarily disabled</h1>';
-    echo '<p>We received too many enquiry submissions from your connection in a short time, ';
-    echo 'so access to Plantify has been disabled for a while.</p>';
-    echo '<p>Please try again in about ' . $minutes . ' ' . $unit . '.</p>';
-    echo '</main>';
-    echo '</body></html>';
+<?php if ($fullPage): ?>
+</body>
+</html>
+<?php endif; ?>
+<?php
     exit;
 }
-?>
