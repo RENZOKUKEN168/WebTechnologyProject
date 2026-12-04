@@ -1,27 +1,23 @@
 <?php
-/*
-    A visitor who submits the enquiry form too many times in a short period has access to the whole site disabled for a while
-*/
 
 const SPAM_MAX_ATTEMPTS   = 3;
 const SPAM_WINDOW_SECONDS = 300;   // within this many seconds (5 minutes)
 const SPAM_BLOCK_SECONDS  = 600;   // how long access is disabled (10 minutes)
 
-// The visitor's IP address, as seen by the web server
+
 function spam_client_ip()
 {
     return $_SERVER["REMOTE_ADDR"] ?? "unknown";
 }
 
-// Opens its own database connection (pages may already have closed theirs)
 function spam_connect()
 {
-    include_once __DIR__ . "/createdatabase_table.php";   // makes sure the database and spam_block table exist
-    require __DIR__ . "/connection.php";                  // gives this function its own $conn
+    include_once __DIR__ . "/createdatabase_table.php";
+    require __DIR__ . "/connection.php";
     return $conn;
 }
 
-// Reads this IP address's record, or null if it has none
+// Reads this IP address's record
 function spam_get_row($conn, $ip)
 {
     $stmt = mysqli_prepare($conn,
@@ -42,7 +38,6 @@ function spam_get_row($conn, $ip)
     ];
 }
 
-// Seconds this visitor is still blocked for (0 = not blocked)
 function spam_seconds_left()
 {
     try {
@@ -54,13 +49,10 @@ function spam_seconds_left()
             return $row["blocked_until"] - time();
         }
     } catch (Throwable $e) {
-        // if anything goes wrong, never lock visitors out
     }
     return 0;
 }
 
-// Call once for every enquiry submission.
-// Returns the seconds the visitor is blocked for (0 = submission allowed).
 function spam_record_attempt()
 {
     try {
@@ -69,13 +61,11 @@ function spam_record_attempt()
         $now  = time();
         $row  = spam_get_row($conn, $ip);
 
-        // Already blocked: stay blocked
         if ($row && $row["blocked_until"] > $now) {
             mysqli_close($conn);
             return $row["blocked_until"] - $now;
         }
 
-        // Start a new counting window if there is none, it has run out, or an old block has ended
         if (!$row || $row["blocked_until"] > 0 || $now - $row["window_start"] > SPAM_WINDOW_SECONDS) {
             $attempts    = 1;
             $windowStart = $now;
@@ -84,7 +74,6 @@ function spam_record_attempt()
             $windowStart = $row["window_start"];
         }
 
-        // Too many submissions in the window: disable access
         $blockedUntil = 0;
         if ($attempts > SPAM_MAX_ATTEMPTS) {
             $blockedUntil = $now + SPAM_BLOCK_SECONDS;
@@ -99,13 +88,10 @@ function spam_record_attempt()
 
         return $blockedUntil > 0 ? SPAM_BLOCK_SECONDS : 0;
     } catch (Throwable $e) {
-        return 0;   // if anything goes wrong, never lock visitors out
+        return 0;
     }
 }
 
-// Shows the "access disabled" message and stops the page.
-// $fullPage is true when nothing has been sent to the browser yet,
-// and false when it is called from header.php (the page has already started).
 function spam_show_block_page($secondsLeft, $fullPage)
 {
     $minutes = max(1, (int) ceil($secondsLeft / 60));
