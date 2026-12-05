@@ -1,5 +1,10 @@
 <?php
 include "session.inc";
+// Already logged in: no need to register again.
+if (!empty($_SESSION["user_id"])) {
+    header("Location: " . (($_SESSION["role"] ?? "") === "admin" ? "admin.php" : "profile.php"));
+    exit;
+}
 include "createdatabase_table.php";
 require "connection.php";
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);

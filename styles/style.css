@@ -4546,14 +4546,30 @@ html.home-document {
     padding-left: 1.2rem;
 }
 
-/* Anti-spam block page */
-.spam-block {
-    text-align: center;
+/* Add / edit user form: one field per row */
+body.admin-page .admin-shell form.admin-form {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+    max-width: 560px;
 }
 
-.spam-block h1 {
-    margin-top: 0;
-    color: #164a37;
-    font-size: 1.8rem;
+body.admin-page .admin-shell form.admin-form label {
+    display: flex !important;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    margin: 0;
 }
 
+body.admin-page .admin-shell form.admin-form input,
+body.admin-page .admin-shell form.admin-form select,
+body.admin-page .admin-shell form.admin-form textarea {
+    width: 100% !important;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+body.admin-page .admin-shell form.admin-form .admin-actions {
+    display: flex; gap: 14px; align-items: center;
+}

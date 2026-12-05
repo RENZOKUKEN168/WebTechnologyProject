@@ -24,6 +24,7 @@ function enquiryToken(): string
 }
 
 $message = "";
+$mailLink = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (
@@ -110,6 +111,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             if (mysqli_stmt_execute($statement)) {
                 $message = "Enquiry updated and marked as read.";
+                if ($reply !== "") {
+                    // Open the admin's email app with the reply already filled in.
+                    $mailBody = "Hi " . $first . ",\r\n\r\n" . $reply . "\r\n\r\nPlantify Team";
+                    $mailLink = "mailto:" . $email . "?subject=" . rawurlencode("Re: Your Plantify enquiry") . "&body=" . rawurlencode($mailBody);
+                    $message .= " Your email app is opening with the reply.";
+                }
             } else {
                 $message = "The enquiry could not be updated. Check that it still exists.";
             }
@@ -142,6 +149,7 @@ $csrf = enquiryToken();
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>View Enquiries | Plantify Admin</title>
+    <?php if ($mailLink !== ""): ?><meta http-equiv="refresh" content="0;url=<?= enquiryEscape($mailLink) ?>"><?php endif; ?>
     <link rel="stylesheet" href="styles/style.css?v=admin-style-2">
 </head>
 <body class="admin-page">
