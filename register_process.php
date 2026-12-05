@@ -75,15 +75,31 @@ if (empty($errors)) {
     $address = $street_address . ", " . $city . ", " . $postcode . " " . $state;
 
     try {
-        $stmt2 = mysqli_prepare($conn,
-            "INSERT INTO `user` (name, contact_number, address, username, password, role)
-             VALUES (?, ?, ?, ?, ?, 'user')");
-        mysqli_stmt_bind_param($stmt2, "sssss",
-            $name, $phone, $address, $username, $password_hash);
-        mysqli_stmt_execute($stmt2);
-        mysqli_stmt_close($stmt2);
-        $success = true;
-} catch (mysqli_sql_exception $e) {
+    mysqli_begin_transaction($conn);
+
+    // register table: everything EXCEPT username and password
+    $stmt = mysqli_prepare($conn,
+        "INSERT INTO register
+            (firstname, lastname, phone, street_address, city, state, postcode)
+            VALUES (?, ?, ?, ?, ?, ?, ?)");
+    mysqli_stmt_bind_param($stmt, "sssssss",
+        $firstname, $lastname, $phone, $street_address, $city, $state, $postcode);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+
+    // user table: name, contact number, address, username, password
+    $stmt2 = mysqli_prepare($conn,
+        "INSERT INTO `user` (name, contact_number, address, username, password, role)
+            VALUES (?, ?, ?, ?, ?, 'user')");
+    mysqli_stmt_bind_param($stmt2, "sssss",
+        $name, $phone, $address, $username, $password_hash);
+    mysqli_stmt_execute($stmt2);
+    mysqli_stmt_close($stmt2);
+
+    mysqli_commit($conn);
+    $success = true;
+    } catch (mysqli_sql_exception $e) {
+        mysqli_rollback($conn);
         $errors[] = "Sorry, your registration could not be saved. Please try again later.";
     }
 }
@@ -103,38 +119,47 @@ mysqli_close($conn);
 <body class="register-page">
 	<?php include("header.php"); ?>
 
-	<h1>Plantify</h1>
+		<main class="account-card">
+		<?php if ($success): ?>
 
-	<?php if ($success): ?>
+			<h2>Registration Successful</h2>
+			<p class="form-intro">Welcome, <?php echo htmlspecialchars($firstname) . ' ' . htmlspecialchars($lastname); ?>. Your account has been registered.</p>
 
-		<h2>Plantify Registration Confirmation page</h2>
+			<dl class="account-details">
+				<div>
+					<dt>Username</dt>
+					<dd><?php echo htmlspecialchars($username); ?></dd>
+				</div>
+				<div>
+					<dt>Phone number</dt>
+					<dd><?php echo htmlspecialchars($phone); ?></dd>
+				</div>
+			</dl>
 
-		<fieldset class="register-form">
-			<legend>Your Details</legend>
-			<p>Welcome <?php echo htmlspecialchars($firstname) . ' ' . htmlspecialchars($lastname); ?></p>
-			<p>Your account has been registered. Your details are as followed: </p>
-			<p>Username: <?php echo htmlspecialchars($username); ?></p>
-			<p>Phone number: <?php echo htmlspecialchars($phone); ?></p>
-		</fieldset>
+			<p class="account-actions">
+				<a class="account-button-secondary" href="index.php">Back to home</a>
+				<a class="account-button-primary" href="login.php">Sign in</a>
+			</p>
 
-		<p><a href="login.php">Sign in</a></p>
+		<?php else: ?>
 
-	<?php else: ?>
+			<h2>Registration Failed</h2>
+			<p class="form-intro">Please fix the following and try again.</p>
 
-		<h2>Registration Failed</h2>
+			<div class="account-error">
+				<ul>
+					<?php foreach ($errors as $error): ?>
+						<li><?php echo htmlspecialchars($error); ?></li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
 
-		<fieldset class="register-form">
-			<legend>Please fix the following</legend>
-			<ul>
-				<?php foreach ($errors as $error): ?>
-					<li><?php echo htmlspecialchars($error); ?></li>
-				<?php endforeach; ?>
-			</ul>
-		</fieldset>
+			<p class="account-actions">
+				<a class="account-button-primary" href="register.php">Back to the registration form</a>
+			</p>
 
-		<p><a href="register.php">Go back to the registration form</a></p>
-
-	<?php endif; ?>
+		<?php endif; ?>
+	</main>
 
 	<?php include("footer.php"); ?>
 </body>
