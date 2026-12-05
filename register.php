@@ -1,5 +1,10 @@
 ﻿<?php
     include "session.inc";
+    // Already logged in: no need to register again.
+    if (!empty($_SESSION["user_id"])) {
+        header("Location: " . (($_SESSION["role"] ?? "") === "admin" ? "admin.php" : "profile.php"));
+        exit;
+    }
     include "createdatabase_table.php";
     ?>
 
@@ -26,17 +31,17 @@
         <legend>Personal information: </legend>
         <p>
             <label for="firstname">First Name:</label>
-            <input type="text" id="firstname" name="firstname" maxlength="25" pattern="[A-Za-z\s]+" title="Alphabetical characters only" required>
+            <input type="text" id="firstname" name="firstname" maxlength="25" pattern="[A-Za-z\s]+" title="Letters and spaces only, up to 25 characters." required>
             <label for="lastname">Last Name:</label>
-            <input type="text" id="lastname" name="lastname" maxlength="25" pattern="[A-Za-z\s]+" title="Alphabetical characters only" required>
+            <input type="text" id="lastname" name="lastname" maxlength="25" pattern="[A-Za-z\s]+" title="Letters and spaces only, up to 25 characters." required>
             <label for="phone">Phone Number:</label>
-            <input type="tel" id="phone" name="phone" maxlength="10" placeholder="e.g. 0123456789" pattern="\d{1,10}" title="Maximum of 10 digits" required>
+            <input type="tel" id="phone" name="phone" maxlength="10" placeholder="e.g. 0123456789" pattern="\d{1,10}" title="Digits only, up to 10 digits, e.g. 0123456789." required>
         </p>
         <p>
             <label for="username"><strong>Username/email:</strong></label>
             <input type="text" id="username" name="username" maxlength="50" required>
             <label for="password"><strong>Password:</strong></label>
-            <input type="password" id="password" name="password" minlength="8" maxlength="20" required>
+            <input type="password" id="password" name="password" minlength="8" maxlength="20" title="8 to 20 characters." required>
         </p>
         <p>
             <label for="stadd">Street Address:</label>
@@ -71,7 +76,7 @@
             </p>
 			<p>
                 <label for="postcode">Postcode:</label>
-                <input type="text" id="postcode" name="postcode" pattern="\d{5}" maxlength="5" title="Must be exactly 5 digits" required>
+                <input type="text" id="postcode" name="postcode" pattern="\d{5}" maxlength="5" title="Exactly 5 digits, e.g. 93350." required>
             </p>
         </fieldset>
 

@@ -43,7 +43,8 @@ $tables = [
     comments TEXT NULL,
     status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    committed_at DATETIME NULL
+    committed_at DATETIME NULL,
+    user_id INT NULL
     )",
 
     "enquiry" => "CREATE TABLE IF NOT EXISTS enquiry (
@@ -59,7 +60,8 @@ $tables = [
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     is_read TINYINT(1) NOT NULL DEFAULT 0,
     admin_reply TEXT NULL,
-    replied_at DATETIME NULL
+    replied_at DATETIME NULL,
+    user_id INT NULL
     )",
 
     "user" => "CREATE TABLE IF NOT EXISTS `user` (
@@ -90,7 +92,8 @@ foreach ($tables as $name => $sql) {
 $contributeColumns = [
     "photos" => "ALTER TABLE contribute ADD COLUMN photos TEXT NULL",
     "status" => "ALTER TABLE contribute ADD COLUMN status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending'",
-    "committed_at" => "ALTER TABLE contribute ADD COLUMN committed_at DATETIME NULL"
+    "committed_at" => "ALTER TABLE contribute ADD COLUMN committed_at DATETIME NULL",
+    "user_id" => "ALTER TABLE contribute ADD COLUMN user_id INT NULL"
 ];
 
 foreach ($contributeColumns as $column => $sql) {
@@ -123,7 +126,8 @@ if ($registerRole && mysqli_num_rows($registerRole) === 0) {
 $enquiryColumns = [
     "is_read" => "ALTER TABLE enquiry ADD COLUMN is_read TINYINT(1) NOT NULL DEFAULT 0",
     "admin_reply" => "ALTER TABLE enquiry ADD COLUMN admin_reply TEXT NULL",
-    "replied_at" => "ALTER TABLE enquiry ADD COLUMN replied_at DATETIME NULL"
+    "replied_at" => "ALTER TABLE enquiry ADD COLUMN replied_at DATETIME NULL",
+    "user_id" => "ALTER TABLE enquiry ADD COLUMN user_id INT NULL"
 ];
 
 foreach ($enquiryColumns as $column => $sql) {

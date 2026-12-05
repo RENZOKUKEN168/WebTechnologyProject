@@ -1,5 +1,10 @@
 <?php
 include "session.inc";
+// Already logged in: no need to see the login page.
+if (!empty($_SESSION["user_id"])) {
+    header("Location: " . (($_SESSION["role"] ?? "") === "admin" ? "admin.php" : "profile.php"));
+    exit;
+}
 mysqli_report(MYSQLI_REPORT_OFF);
 include "createdatabase_table.php";
 @include "connection.php";

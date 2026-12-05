@@ -53,8 +53,10 @@
             if ($uploadError !== "") $formMessage = $uploadError;
             else {
                 $photos = json_encode($savedPhotos, JSON_UNESCAPED_SLASHES);
-                $stmt = mysqli_prepare($conn, "INSERT INTO contribute (contributor, plantname, photos, comments, status) VALUES (?, ?, ?, ?, 'pending')");
-                mysqli_stmt_bind_param($stmt, "ssss", $contributor, $plantname, $photos, $comments);
+                // link the contribution to the logged-in user's account
+                $accountId = (($_SESSION["auth_source"] ?? "") === "user_table") ? (int)$_SESSION["user_id"] : null;
+                $stmt = mysqli_prepare($conn, "INSERT INTO contribute (contributor, plantname, photos, comments, status, user_id) VALUES (?, ?, ?, ?, 'pending', ?)");
+                mysqli_stmt_bind_param($stmt, "ssssi", $contributor, $plantname, $photos, $comments, $accountId);
                 $submissionSuccess = mysqli_stmt_execute($stmt);
                 $formMessage = $submissionSuccess ? "Thank you. Your plant submission is waiting for admin review." : "Your submission could not be saved. Please try again.";
             }
