@@ -187,6 +187,8 @@
                     <li><a href='enquiry.php'>Enquiry</a></li>
                     <li><a href='acknowledge.php'>Acknowledgement</a></li>
                     <li><a href='enhancement.php'>Enhancement</a></li>
+                    
+                    
                 </ul>
             </section>
         </div>
