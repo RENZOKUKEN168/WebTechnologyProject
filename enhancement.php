@@ -8,7 +8,7 @@
     <meta name="keywords" content="enhancement">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Enhancements used">
-    <meta name="author" content="Tiaw Le-San, Chin Jii Ann">
+    <meta name="author" content="Tiaw Le-San, Chin Jii Ann, Suvasis Giri">
 <title>Enhancement</title>
 
 <link rel="stylesheet" href="styles/style.css">
@@ -264,7 +264,37 @@
             <li>Reference(s): <a href="https://www.w3schools.com/howto/howto_css_display_element_hover.asp">Display an Element on Hover</a></li>
         </ul>
     </section>
+<!-- Suvasis- Updated Identify Section here -->
+    <section class="enhancement-format">
+        <h2>Dynamic MySQL Plant Identification &amp; Photo Upload</h2>
+        <ul>
+            <li>Logged-in users can upload a plant photograph (checked on the server via <code>finfo</code> MIME validation and a 5 MB limit) and search the <code>plantify_db</code> database by location, main visible feature, and observation keywords using parameterized <code>mysqli</code> prepared statements, returning ranked matches from both seeded species and approved community contributions.</li>
+            <li>Applied to:
+                <div class="ack-button">
+                    <a href="identify.php#identify-form">Identify form</a>
+                </div>
+            </li>
+            <li>Reference(s):
+                <a href="https://www.php.net/manual/en/mysqli.prepare.php">PHP Manual &ndash; mysqli::prepare</a>,
+                <a href="https://www.php.net/manual/en/class.finfo.php">PHP Manual &ndash; Fileinfo</a>
+            </li>
+        </ul>
+    </section>
 
+    <section class="enhancement-format">
+        <h2>Role-Based Database Login Authentication</h2>
+        <ul>
+            <li>Users and administrators sign in through a single login form checked against the MySQL <code>user</code> and <code>admin</code> tables using prepared statements and <code>password_verify()</code>, regenerating the session ID and redirecting based on account role.</li>
+            <li>Applied to:
+                <div class="ack-button">
+                    <a href="login.php#form">Login</a>
+                </div>
+            </li>
+            <li>Reference(s):
+                <a href="https://www.php.net/manual/en/function.password-verify.php">PHP Manual &ndash; password_verify</a>
+            </li>
+        </ul>
+    </section>
 <?php
     include("footer.php");
     ?>
