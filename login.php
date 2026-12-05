@@ -1,4 +1,9 @@
 <?php
+/**
+ * Filename: login.php
+ * Author: Suvasis Giri 
+ * Purpose: Authenticates registered users and administrators via MySQL  statements and manages session state.
+ */
 include "session.inc";
 // Already logged in: no need to see the login page.
 if (!empty($_SESSION["user_id"])) {
@@ -9,30 +14,37 @@ mysqli_report(MYSQLI_REPORT_OFF);
 include "createdatabase_table.php";
 @include "connection.php";
 
+// Establish database connection fallback if not already active
 $needConn = true;
-if (isset($conn) &&$conn instanceof mysqli) {
+if (isset($conn) && $conn instanceof mysqli) {
     try {
-        if (mysqli_thread_id($conn)) {$needConn = false;
+        if (mysqli_thread_id($conn)) {
+            $needConn = false;
         }
-    } catch (Throwable $e) {$needConn = true;
+    } catch (Throwable $e) {
+        $needConn = true;
     }
 }
-if ($needConn) {$conn = mysqli_connect("localhost", "root", "", "plantify_db");
+if ($needConn) {
+    $conn = mysqli_connect("localhost", "root", "", "plantify_db");
 }
 
 $error = "";
 $username = "";
 
+// Process POST login submission
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $username = trim((string)($_POST["login"] ?? ""));
     $password = (string)($_POST["password"] ?? "");
 
     if ($username !== "" && $password !== "" && $conn) {
-        // Admin credentials are stored in the separate admin table.
+        // Check administrator credentials in the admin table
         $adminStmt = mysqli_prepare($conn, "SELECT username, password FROM admin WHERE LOWER(username) = LOWER(?) LIMIT 1");
         if ($adminStmt) {
             mysqli_stmt_bind_param($adminStmt, "s", $username);
-            mysqli_stmt_execute($adminStmt);$adminResult = mysqli_stmt_get_result($adminStmt);$adminAccount = $adminResult ? mysqli_fetch_assoc($adminResult) : null;
+            mysqli_stmt_execute($adminStmt);
+            $adminResult = mysqli_stmt_get_result($adminStmt);
+            $adminAccount = $adminResult ? mysqli_fetch_assoc($adminResult) : null;
             mysqli_stmt_close($adminStmt);
 
             if ($adminAccount && password_verify($password, (string)$adminAccount["password"])) {
@@ -47,11 +59,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
         }
 
-        // Regular member credentials are stored in the user table.
+        // Check regular member credentials in the user table
         $userStmt = mysqli_prepare($conn, "SELECT id, name, username, password, profile_picture, role FROM `user` WHERE username = ? LIMIT 1");
         if ($userStmt) {
             mysqli_stmt_bind_param($userStmt, "s", $username);
-            mysqli_stmt_execute($userStmt);$userResult = mysqli_stmt_get_result($userStmt);$userAccount = $userResult ? mysqli_fetch_assoc($userResult) : null;
+            mysqli_stmt_execute($userStmt);
+            $userResult = mysqli_stmt_get_result($userStmt);
+            $userAccount = $userResult ? mysqli_fetch_assoc($userResult) : null;
             mysqli_stmt_close($userStmt);
 
             if ($userAccount && password_verify($password, (string)$userAccount["password"])) {
@@ -72,7 +86,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $error = "The username or password is incorrect.";
 }
 
-if (isset($conn) &&$conn instanceof mysqli) {
+if (isset($conn) && $conn instanceof mysqli) {
     try {
         mysqli_close($conn);
     } catch (Throwable $e) {
@@ -85,9 +99,9 @@ if (isset($conn) &&$conn instanceof mysqli) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Plantify Login Page">
-    <meta name="keywords" content="Plantify, login, biodiversity, plants">
-    <meta name="author" content="Plantify Team">
+    <meta name="description" content="Plantify user and administrator login page.">
+    <meta name="keywords" content="Plantify, login, authentication, biodiversity, plants">
+    <meta name="author" content="Suvasis Giri">
     <title>Plantify - Login</title>
 
     <link rel="stylesheet" href="styles/style.css?v=login-fields-4">
@@ -95,18 +109,17 @@ if (isset($conn) &&$conn instanceof mysqli) {
 
 <body class="login-page">
 
-    <?php include ("header.php"); ?>
+    <!-- Shared Navigation Header -->
+    <?php include("header.php"); ?>
 
+    <!-- Main Login Form Container -->
     <main>
-
         <article>
-
             <section>
-
                 <h1>Login</h1>
-
                 <p>Login to access your Plantify account.</p>
 
+                <!-- Session & Authentication Status Feedback -->
                 <?php if (isset($_GET["registered"])): ?>
                     <p class="admin-message">Account created. You can now sign in.</p>
                 <?php endif; ?>
@@ -117,8 +130,8 @@ if (isset($conn) &&$conn instanceof mysqli) {
                     <p class="admin-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, "UTF-8") ?></p>
                 <?php endif; ?>
 
+                <!-- User & Admin Login Form -->
                 <form id="form" action="login.php" method="post">
-
                     <p>
                         <label for="login">Username:</label>
                         <input
@@ -147,14 +160,12 @@ if (isset($conn) &&$conn instanceof mysqli) {
 
                     <p>Don't have an account yet? <a href="register.php">Register here.</a></p>
                 </form>
-
             </section>
-
         </article>
-
     </main>
 
-    <?php include ("footer.php"); ?>
+    <!-- Shared Site Footer -->
+    <?php include("footer.php"); ?>
 
 </body>
 
