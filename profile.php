@@ -2,13 +2,11 @@
 session_start();
 require "connection.php";
 
-// Only logged-in users may see this page
 if (!isset($_SESSION["user_id"])) {
     header("Location: login.php");
     exit;
 }
 
-// One-time messages from profile_picture_process.php
 $message = $_SESSION["profile_message"] ?? "";
 $errors  = $_SESSION["profile_error"] ?? [];
 if (!is_array($errors)) {
@@ -17,7 +15,6 @@ if (!is_array($errors)) {
 $errors = array_filter($errors);
 unset($_SESSION["profile_message"], $_SESSION["profile_error"]);
 
-// Load this user's details from the database (never the password)
 $stmt = mysqli_prepare($conn,
     "SELECT profile_picture, name, contact_number, address, username
      FROM `user` WHERE id = ?");
@@ -26,9 +23,29 @@ mysqli_stmt_execute($stmt);
 mysqli_stmt_bind_result($stmt, $profile_picture, $name, $contact_number, $address, $username);
 $found = mysqli_stmt_fetch($stmt);
 mysqli_stmt_close($stmt);
+
+// The user's own enquiries and contributions.
+$myEnquiries = [];
+$myContributions = [];
+try {
+    $accountId = (int)$_SESSION["user_id"];
+    $historyStmt = mysqli_prepare($conn, "SELECT comment, family, genus, species, created_at, admin_reply, replied_at FROM enquiry WHERE user_id = ? ORDER BY created_at DESC, id DESC");
+    mysqli_stmt_bind_param($historyStmt, "i", $accountId);
+    mysqli_stmt_execute($historyStmt);
+    $myEnquiries = mysqli_fetch_all(mysqli_stmt_get_result($historyStmt), MYSQLI_ASSOC);
+    mysqli_stmt_close($historyStmt);
+
+    $historyStmt = mysqli_prepare($conn, "SELECT plantname, comments, status, created_at FROM contribute WHERE user_id = ? ORDER BY created_at DESC, id DESC");
+    mysqli_stmt_bind_param($historyStmt, "i", $accountId);
+    mysqli_stmt_execute($historyStmt);
+    $myContributions = mysqli_fetch_all(mysqli_stmt_get_result($historyStmt), MYSQLI_ASSOC);
+    mysqli_stmt_close($historyStmt);
+} catch (Throwable $e) {
+    // The user_id columns are added the first time any form page loads; until then the lists stay empty.
+}
 mysqli_close($conn);
 
-// The account no longer exists (for example it was deleted): end the session
+
 if (!$found) {
     session_unset();
     session_destroy();
@@ -133,6 +150,53 @@ if (!$found) {
 
 			<button type="submit">Change password</button>
 		</form>
+
+		<section class="account-history" aria-labelledby="my-enquiries">
+			<h3 id="my-enquiries">My enquiries</h3>
+			<?php if (!$myEnquiries): ?>
+				<p class="account-history-empty">You have not sent any enquiries yet. <a href="enquiry.php">Send an enquiry</a></p>
+			<?php else: ?>
+				<?php foreach ($myEnquiries as $item): ?>
+					<article class="account-history-item">
+						<p class="account-history-meta">
+							<span><?php echo htmlspecialchars(date("j M Y", strtotime($item["created_at"]))); ?></span>
+							<?php if (!empty($item["admin_reply"])): ?>
+								<span class="account-status account-status-approved">Replied</span>
+							<?php else: ?>
+								<span class="account-status account-status-pending">Waiting for reply</span>
+							<?php endif; ?>
+						</p>
+						<?php $plantInfo = trim(implode(" · ", array_filter([$item["family"], $item["genus"], $item["species"]]))); ?>
+						<?php if ($plantInfo !== ""): ?><p class="account-history-plant"><?php echo htmlspecialchars($plantInfo); ?></p><?php endif; ?>
+						<p><?php echo nl2br(htmlspecialchars($item["comment"] !== "" && $item["comment"] !== null ? $item["comment"] : "(No message)")); ?></p>
+						<?php if (!empty($item["admin_reply"])): ?>
+							<div class="account-history-reply">
+								<strong>Reply from Plantify</strong>
+								<p><?php echo nl2br(htmlspecialchars($item["admin_reply"])); ?></p>
+							</div>
+						<?php endif; ?>
+					</article>
+				<?php endforeach; ?>
+			<?php endif; ?>
+		</section>
+
+		<section class="account-history" aria-labelledby="my-contributions">
+			<h3 id="my-contributions">My contributions</h3>
+			<?php if (!$myContributions): ?>
+				<p class="account-history-empty">You have not contributed any plants yet. <a href="contribute_form.php#contribute-form">Contribute a plant</a></p>
+			<?php else: ?>
+				<?php foreach ($myContributions as $item): ?>
+					<article class="account-history-item">
+						<p class="account-history-meta">
+							<span><?php echo htmlspecialchars(date("j M Y", strtotime($item["created_at"]))); ?></span>
+							<span class="account-status account-status-<?php echo htmlspecialchars($item["status"]); ?>"><?php echo htmlspecialchars(ucfirst($item["status"])); ?></span>
+						</p>
+						<p class="account-history-plant"><?php echo htmlspecialchars($item["plantname"]); ?></p>
+						<?php if (!empty($item["comments"])): ?><p><?php echo nl2br(htmlspecialchars($item["comments"])); ?></p><?php endif; ?>
+					</article>
+				<?php endforeach; ?>
+			<?php endif; ?>
+		</section>
 
 		<p class="account-actions">
 			<a class="account-button-secondary" href="index.php">Back to home</a>

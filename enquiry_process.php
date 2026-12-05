@@ -12,6 +12,13 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit;
 }
 
+// anti-spam: count this submission and stop if the visitor is blocked
+require_once "antispam.php";
+$spamSecondsLeft = spam_record_attempt();
+if ($spamSecondsLeft > 0) {
+    spam_show_block_page($spamSecondsLeft, true);
+}
+
 $firstname = trim($_POST["firstname"] ?? "");
 $lastname  = trim($_POST["lastname"] ?? "");
 $email     = trim($_POST["email"] ?? "");
@@ -21,18 +28,9 @@ $genus     = trim($_POST["genus"] ?? "");
 $species   = trim($_POST["species"] ?? "");
 $comment   = trim($_POST["comment"] ?? "");
 
-// allowed values for the optional drop-downs (must match enquiry.php)
-$allowedFamilies = ["Dipterocarpaceae", "Lauraceae", "Burseraceae", "Myristicaceae", "other"];
-$allowedGenera   = ["Vatica", "Dipterocarpus", "Actinodaphne", "Endiandra",
-                    "Canarium", "Dacryodes", "Horsfieldia", "Knema", "other"];
-$allowedSpecies  = ["Vatica borneensis", "Vatica flavida",
-                    "Dipterocarpus alatus", "Dipterocarpus grandiflorus",
-                    "Actinodaphne mushaensis", "Actinodaphne wightiana",
-                    "Endiandra sieberi", "Endiandra discolor",
-                    "Canarium album", "Canarium australasicum",
-                    "Dacryodes excelsa", "Dacryodes rostrata",
-                    "Horsfieldia irya", "Horsfieldia superba",
-                    "Knema attenuata", "Knema conferta", "other"];
+// allowed values for the optional drop-downs (shared with enquiry.php)
+include "enquiry_options.inc";
+$allowedFamilies = array_merge(array_keys($enquiryPlants), ["other"]);
 
 // server side validation
 $errors = [];
@@ -52,11 +50,11 @@ if (!preg_match("/^\d{10,11}$/", $phone)) {
 if ($family !== "" && !in_array($family, $allowedFamilies, true)) {
     $errors[] = "Please choose a valid family.";
 }
-if ($genus !== "" && !in_array($genus, $allowedGenera, true)) {
-    $errors[] = "Please choose a valid genus.";
+if ($genus !== "" && ($family === "" || !in_array($genus, enquiryGeneraFor($enquiryPlants, $family), true))) {
+    $errors[] = "Please choose a genus that belongs to the selected family.";
 }
-if ($species !== "" && !in_array($species, $allowedSpecies, true)) {
-    $errors[] = "Please choose a valid species.";
+if ($species !== "" && ($genus === "" || !in_array($species, enquirySpeciesFor($enquiryPlants, $family, $genus), true))) {
+    $errors[] = "Please choose a species that belongs to the selected genus.";
 }
 if (mb_strlen($comment) > 10000) {
     $errors[] = "Comment must be 10,000 characters or fewer.";
@@ -67,12 +65,14 @@ $success = false;
 
 if (empty($errors)) {
     try {
+        // link the enquiry to the logged-in user's account (guests stay NULL)
+        $accountId = (($_SESSION["auth_source"] ?? "") === "user_table") ? (int)$_SESSION["user_id"] : null;
         $stmt = mysqli_prepare($conn,
             "INSERT INTO enquiry
-             (firstname, lastname, email, phone, family, genus, species, comment)
-             VALUES (?, ?, ?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), ?)");
-        mysqli_stmt_bind_param($stmt, "ssssssss",
-            $firstname, $lastname, $email, $phone, $family, $genus, $species, $comment);
+             (firstname, lastname, email, phone, family, genus, species, comment, user_id)
+             VALUES (?, ?, ?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), ?, ?)");
+        mysqli_stmt_bind_param($stmt, "ssssssssi",
+            $firstname, $lastname, $email, $phone, $family, $genus, $species, $comment, $accountId);
         mysqli_stmt_execute($stmt);
         mysqli_stmt_close($stmt);
         $success = true;
@@ -95,44 +95,70 @@ mysqli_close($conn);
 </head>
 <body class="enquiry-page">
 	<?php include("header.php"); ?>
+		<main class="account-card">
+		<?php if ($success): ?>
 
-	<h1>Plantify</h1>
+			<h2>Enquiry Received</h2>
+			<p class="form-intro">Thank you, <?php echo htmlspecialchars($firstname) . ' ' . htmlspecialchars($lastname); ?>. Your enquiry has been saved. Our team will get back to you by email as soon as possible.</p>
 
-	<?php if ($success): ?>
+			<dl class="account-details">
+				<div>
+					<dt>Email</dt>
+					<dd><?php echo htmlspecialchars($email); ?></dd>
+				</div>
+				<div>
+					<dt>Phone number</dt>
+					<dd><?php echo htmlspecialchars($phone); ?></dd>
+				</div>
+				<?php if ($family !== ""): ?>
+				<div>
+					<dt>Family</dt>
+					<dd><?php echo htmlspecialchars($family); ?></dd>
+				</div>
+				<?php endif; ?>
+				<?php if ($genus !== ""): ?>
+				<div>
+					<dt>Genus</dt>
+					<dd><?php echo htmlspecialchars($genus); ?></dd>
+				</div>
+				<?php endif; ?>
+				<?php if ($species !== ""): ?>
+				<div>
+					<dt>Species</dt>
+					<dd><?php echo htmlspecialchars($species); ?></dd>
+				</div>
+				<?php endif; ?>
+				<?php if ($comment !== ""): ?>
+				<div>
+					<dt>Comment</dt>
+					<dd><?php echo nl2br(htmlspecialchars($comment)); ?></dd>
+				</div>
+				<?php endif; ?>
+			</dl>
 
-		<h2>Plantify Enquiry Confirmation page</h2>
+			<p class="account-actions">
+				<a class="account-button-secondary" href="index.php">Back to home</a>
+				<a class="account-button-primary" href="enquiry.php">Send another enquiry</a>
+			</p>
 
-		<fieldset class="enquiry-form">
-			<legend>Your Enquiry</legend>
-			<p>Thank you <?php echo htmlspecialchars($firstname) . ' ' . htmlspecialchars($lastname); ?>.</p>
-			<p>Your enquiry has been saved. Your details are as follows: </p>
-			<p>Email: <?php echo htmlspecialchars($email); ?></p>
-			<p>Phone number: <?php echo htmlspecialchars($phone); ?></p>
-			<?php if ($family !== ""): ?><p>Family: <?php echo htmlspecialchars($family); ?></p><?php endif; ?>
-			<?php if ($genus !== ""): ?><p>Genus: <?php echo htmlspecialchars($genus); ?></p><?php endif; ?>
-			<?php if ($species !== ""): ?><p>Species: <?php echo htmlspecialchars($species); ?></p><?php endif; ?>
-			<?php if ($comment !== ""): ?><p>Comment: <?php echo nl2br(htmlspecialchars($comment)); ?></p><?php endif; ?>
-		</fieldset>
+		<?php else: ?>
 
-		<p><a href="enquiry.php">Send another enquiry</a></p>
+			<h2>Enquiry Failed</h2>
 
-	<?php else: ?>
+			<div class="account-error">
+				<ul>
+					<?php foreach ($errors as $error): ?>
+						<li><?php echo htmlspecialchars($error); ?></li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
 
-		<h2>Enquiry Failed</h2>
+			<p class="account-actions">
+				<a class="account-button-primary" href="enquiry.php">Back to the enquiry form</a>
+			</p>
 
-		<fieldset class="enquiry-form">
-			<legend>Please fix the following</legend>
-			<ul>
-				<?php foreach ($errors as $error): ?>
-					<li><?php echo htmlspecialchars($error); ?></li>
-				<?php endforeach; ?>
-			</ul>
-		</fieldset>
-
-		<p><a href="enquiry.php">Go back to the enquiry form</a></p>
-
-	<?php endif; ?>
-
+		<?php endif; ?>
+	</main>
 	<?php include("footer.php"); ?>
 </body>
 </html>

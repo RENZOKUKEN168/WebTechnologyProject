@@ -1,4 +1,31 @@
 <?php
+    // Anti-spam: visitors blocked for repeated enquiry submissions cannot use the site for a while
+    require_once "antispam.php";
+        if (($_SESSION["role"] ?? "") !== "admin") {
+        $spamSecondsLeft = spam_seconds_left();
+        if ($spamSecondsLeft > 0) {
+            spam_show_block_page($spamSecondsLeft, false);
+        }
+    }
+
+    // Suggestions shown under the search box while typing: page names plus plant names from the database.
+    include "search_pages.inc";
+    $suggestions = array_column($searchPages, 0);
+    try {
+        $suggestConn = mysqli_connect("localhost", "root", "", "plantify_db");
+        $suggestRows = $suggestConn ? mysqli_query($suggestConn, "SELECT scientific_name, common_name, family, genus FROM plant") : false;
+        while ($suggestRows && $suggestRow = mysqli_fetch_row($suggestRows)) {
+            foreach ($suggestRow as $suggestValue) $suggestions[] = $suggestValue;
+        }
+        if ($suggestConn) mysqli_close($suggestConn);
+    } catch (Throwable $e) {
+        // No plant table yet: only page names are suggested.
+    }
+    $suggestOptions = "";
+    foreach (array_unique($suggestions) as $suggestValue) {
+        $suggestOptions .= "<option value='" . htmlspecialchars((string)$suggestValue, ENT_QUOTES, "UTF-8") . "'>";
+    }
+
     // The account button depends on who is logged in.
     $accountHref = "login.php";
     $accountLabel = "Login";
@@ -49,7 +76,10 @@
         </nav>
 
         <div class='header-right'>
-            <input type='search' aria-label='Search Plantify' placeholder='Search'>
+            <form class='header-search' action='search.php' method='get' role='search'>
+                <input type='search' name='q' aria-label='Search Plantify' placeholder='Search' maxlength='100' list='search-suggestions' autocomplete='off'>
+                <datalist id='search-suggestions'>$suggestOptions</datalist>
+            </form>
             <a class='header-account' href='$accountHref' aria-label='$accountLabel' title='$accountLabel'>
                 <img class='$accountImageClass' src='$accountImage' alt=''>
             </a>

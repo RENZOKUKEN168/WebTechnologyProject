@@ -2510,6 +2510,7 @@ html.home-document {
 
 .user-list {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 50px;
 }
@@ -2518,17 +2519,87 @@ html.home-document {
     text-align: center;
 }
 
-.user img {
+/* Team photos keep turning over in 3D: photo on the front, name on the back. */
+.user-flip {
+    display: block;
     width: 130px;
     height: 130px;
-    object-fit: cover;
-    border-radius: 50%;
-    border: 2px solid #cbd8cc;
-    transition: transform 0.3s ease;
+    margin: 0 auto;
+    perspective: 700px;
+    color: inherit;
+    text-decoration: none;
 }
 
-.user img:hover {
-    transform: scale(1.08);
+.user-flip-inner {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    animation: user-turn 8s ease-in-out infinite;
+}
+
+/* Start each card at a different point so they do not all turn together. */
+.user:nth-child(2) .user-flip-inner { animation-delay: -2s; }
+.user:nth-child(3) .user-flip-inner { animation-delay: -4s; }
+.user:nth-child(4) .user-flip-inner { animation-delay: -6s; }
+
+/* Hold still while the pointer is on a card so it is easy to click. */
+.user-flip:hover .user-flip-inner,
+.user-flip:focus-visible .user-flip-inner {
+    animation-play-state: paused;
+}
+
+@keyframes user-turn {
+    0%, 35% { transform: rotateY(0deg); }
+    50%, 85% { transform: rotateY(180deg); }
+    100% { transform: rotateY(360deg); }
+}
+
+.user-flip-front,
+.user-flip-back {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid #cbd8cc;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.user-flip-front {
+    object-fit: cover;
+}
+
+.user-flip-back {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 16px;
+    border-color: #286b46;
+    background: #286b46;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.25;
+    transform: rotateY(180deg);
+}
+
+.user-flip-back small {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-decoration: underline;
+    opacity: 0.85;
+}
+
+.user-flip:focus-visible {
+    outline: 3px solid #4f936a;
+    outline-offset: 4px;
+    border-radius: 50%;
 }
 
 .user h2 {
@@ -4546,6 +4617,7 @@ html.home-document {
     padding-left: 1.2rem;
 }
 
+<<<<<<< HEAD
 /* Add / edit user form: one field per row */
 body.admin-page .admin-shell form.admin-form {
     display: grid !important;
@@ -4573,3 +4645,71 @@ body.admin-page .admin-shell form.admin-form textarea {
 body.admin-page .admin-shell form.admin-form .admin-actions {
     display: flex; gap: 14px; align-items: center;
 }
+=======
+/* Anti-spam block page */
+.spam-block {
+    text-align: center;
+}
+
+.spam-block h1 {
+    margin-top: 0;
+    color: #164a37;
+    font-size: 1.8rem;
+}
+/* Header search box form. */
+.header-search { display: flex; margin: 0; }
+.header-search input::-webkit-calendar-picker-indicator { display: none !important; }
+
+/* Search results page. */
+.search-page { background: #f3f6f1; }
+.search-page main.search-main { width: min(100% - 32px, 1200px); max-width: none; margin: 0 auto; padding: 40px 0 64px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #20352a; }
+.search-main h1 { margin: 0 0 20px; }
+.search-main h2 { margin: 32px 0 14px; font-size: 1.3rem; text-align: left; }
+.search-form { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 16px; align-items: end; padding: 20px; border-radius: 16px; background: #fff; box-shadow: 0 10px 28px rgba(20, 70, 43, 0.08); }
+.search-form p { display: grid; gap: 6px; margin: 0; }
+.search-form label { font-weight: 700; }
+.search-form input[type="search"], .search-form select { width: 100%; padding: 10px 12px; border: 1px solid #cbd8cc; border-radius: 10px; background: #f7faf6; color: #20352a; font: inherit; }
+.search-form .search-actions { display: flex; gap: 12px; align-items: center; }
+.search-form input[type="submit"] { padding: 10px 22px; border: 0; border-radius: 10px; background: #2f6a4c; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.search-form input[type="submit"]:hover { background: #1f4d36; }
+.search-form .search-actions a { color: #2f6a4c; font-weight: 600; }
+.search-summary { margin: 22px 0 0; color: #52705d; }
+.search-empty { padding: 18px; border-radius: 12px; background: #fff; }
+.search-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.search-pages a { display: grid; gap: 4px; height: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 12px; background: #fff; color: #20352a; text-decoration: none; box-shadow: 0 6px 18px rgba(20, 70, 43, 0.07); }
+.search-pages a:hover, .search-pages a:focus-visible { outline: 2px solid #4f936a; }
+.search-pages span { color: #52705d; font-size: 0.92rem; }
+.search-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.search-card { overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 10px 28px rgba(20, 70, 43, 0.09); }
+.search-card img { display: block; width: 100%; height: 180px; object-fit: cover; }
+.search-card div { padding: 16px 18px 20px; }
+.search-card h3 { margin: 4px 0; font-size: 1.15rem; }
+.search-card p { margin: 0 0 6px; }
+.search-card-label { color: #4f936a; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.search-card-place { color: #52705d; font-size: 0.92rem; }
+.search-card a { display: inline-block; margin-top: 8px; color: #2f6a4c; font-weight: 700; }
+
+@media (max-width: 760px) {
+    .search-form { grid-template-columns: 1fr; }
+}
+
+/* Profile page: the user's own enquiries and contributions. */
+.account-history { margin: 0 0 30px; }
+.account-history h3 { margin: 0 0 12px; color: #173d2b; }
+.account-history-empty { padding: 14px 16px; border: 1px dashed #cbd8cc; border-radius: 10px; color: #52705d; }
+.account-history-item { margin: 0 0 12px; padding: 14px 16px; border: 1px solid #d9e3da; border-radius: 10px; background: #f8faf7; }
+.account-history-item p { margin: 0 0 6px; }
+.account-history-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #52705d; font-size: 0.9rem; }
+.account-history-plant { color: #173d2b; font-weight: 700; }
+.account-history-reply { margin-top: 10px; padding: 10px 12px; border-left: 3px solid #4f936a; border-radius: 6px; background: #fff; }
+.account-history-reply p { margin: 4px 0 0; }
+.account-status { padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.account-status-pending { background: #fdf3d8; color: #7a5a00; }
+.account-status-approved { background: #dcefe2; color: #1f5b3a; }
+.account-status-rejected { background: #f8e1df; color: #8a2a22; }
+
+
+/* Smooth scrolling makes Chrome show the "Please fill out this field" bubble in the wrong place,
+   so turn it off on pages with a form. */
+html:has(form#form) { scroll-behavior: auto; }
+>>>>>>> 26420c1cb0705c4ebacf34b6f2bf95838ce4fa3b

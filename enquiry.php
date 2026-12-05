@@ -3,20 +3,46 @@
     include "createdatabase_table.php";
     require "connection.php";
     mysqli_report(MYSQLI_REPORT_OFF);
-    $enquiryMessage = "";
-    $enquirySuccess = false;
-    if ($_SERVER["REQUEST_METHOD"] === "POST") {
-        $first = trim((string)($_POST["firstname"] ?? "")); $last = trim((string)($_POST["lastname"] ?? ""));
-        $email = trim((string)($_POST["email"] ?? "")); $phone = trim((string)($_POST["phone"] ?? ""));
-        $family = trim((string)($_POST["family"] ?? "")); $genus = trim((string)($_POST["genus"] ?? ""));
-        $species = trim((string)($_POST["species"] ?? "")); $comment = trim((string)($_POST["comment"] ?? ""));
-        if ($first === "" || $last === "" || !filter_var($email, FILTER_VALIDATE_EMAIL) || !preg_match("/^[0-9]{10,11}$/", $phone)) {
-            $enquiryMessage = "Please check your name, email and phone number.";
-        } else {
-            $stmt = mysqli_prepare($conn, "INSERT INTO enquiry (firstname, lastname, email, phone, family, genus, species, comment) VALUES (?, ?, ?, ?, NULLIF(?,''), NULLIF(?,''), NULLIF(?,''), ?)");
-            mysqli_stmt_bind_param($stmt, "ssssssss", $first, $last, $email, $phone, $family, $genus, $species, $comment);
-            $enquirySuccess = mysqli_stmt_execute($stmt);
-            $enquiryMessage = $enquirySuccess ? "Your enquiry was sent. Thank you." : "Your enquiry could not be saved. Please try again.";
+    include "enquiry_options.inc";
+
+    // Prefill the form from the logged-in user's account (they can still change it).
+    $prefill = ["first" => "", "last" => "", "email" => "", "phone" => ""];
+    if (($_SESSION["auth_source"] ?? "") === "user_table") {
+        $userStmt = mysqli_prepare($conn, "SELECT name, contact_number, username FROM `user` WHERE id = ?");
+        if ($userStmt) {
+            $accountId = (int)$_SESSION["user_id"];
+            mysqli_stmt_bind_param($userStmt, "i", $accountId);
+            mysqli_stmt_execute($userStmt);
+            mysqli_stmt_bind_result($userStmt, $accountName, $accountPhone, $accountUsername);
+            if (mysqli_stmt_fetch($userStmt)) {
+                $nameParts = explode(" ", trim((string)$accountName), 2);
+                $prefill["first"] = $nameParts[0];
+                $prefill["last"] = $nameParts[1] ?? "";
+                $prefill["phone"] = (string)$accountPhone;
+                if (filter_var($accountUsername, FILTER_VALIDATE_EMAIL)) $prefill["email"] = $accountUsername;
+            }
+            mysqli_stmt_close($userStmt);
+        }
+    }
+
+    // Family, genus and species options. Each genus/species option is tagged with its parent,
+    // and the CSS rules below hide the ones that do not belong to the current choice (no JavaScript).
+    $familyOptions = "";
+    $genusOptions = "";
+    $speciesOptions = "";
+    $filterCss = "";
+    foreach ($enquiryPlants as $familyName => $genera) {
+        $familyAttr = htmlspecialchars($familyName, ENT_QUOTES, "UTF-8");
+        $familyOptions .= "<option value=\"$familyAttr\">$familyAttr</option>";
+        $filterCss .= ".enquiry-form:has(#family option[value=\"$familyAttr\"]:checked) #genus option[data-family]:not([data-family=\"$familyAttr\"]) { display: none; }\n";
+        foreach ($genera as $genusName => $speciesList) {
+            $genusAttr = htmlspecialchars($genusName, ENT_QUOTES, "UTF-8");
+            $genusOptions .= "<option value=\"$genusAttr\" data-family=\"$familyAttr\">$genusAttr</option>";
+            $filterCss .= ".enquiry-form:has(#genus option[value=\"$genusAttr\"]:checked) #species option[data-genus]:not([data-genus=\"$genusAttr\"]) { display: none; }\n";
+            foreach ($speciesList as $speciesName) {
+                $speciesAttr = htmlspecialchars($speciesName, ENT_QUOTES, "UTF-8");
+                $speciesOptions .= "<option value=\"$speciesAttr\" data-genus=\"$genusAttr\">$speciesAttr</option>";
+            }
         }
     }
     ?>
@@ -31,6 +57,15 @@
 	<meta name="author" content="Chin Jii Ann"  />
 	<link rel="stylesheet" href="styles/style.css?v=enquiry-popup-1">
 	<title>Enquiry Form</title>
+	<style>
+		/* Genera stays locked until a family is chosen, Species until a genus is chosen. */
+		.enquiry-form:has(#family option[value=""]:checked) #genus,
+		.enquiry-form:has(#genus option[value=""]:checked) #species { pointer-events: none; background-color: #f1f4f0; color: #7a8a7e; }
+		/* "Other" has no listed genera or species. */
+		.enquiry-form:has(#family option[value="other"]:checked) #genus option[data-family],
+		.enquiry-form:has(#genus option[value="other"]:checked) #species option[data-genus] { display: none; }
+<?= $filterCss ?>
+	</style>
 </head>
 <body class="enquiry-page"> 
 	 <?php
@@ -38,22 +73,21 @@
         ?>
 	<form id="form" method="post" action="enquiry_process.php" class="enquiry-form">
 		<h2>Got any enquiries?<br>Please drop them below.</h2>
-        <?php if ($enquiryMessage !== "" && !$enquirySuccess): ?><p class="admin-error" role="alert"><?= htmlspecialchars($enquiryMessage, ENT_QUOTES, "UTF-8") ?></p><?php endif; ?>
 		<fieldset>
 			<legend>Username</legend>
 			<p>
 				<label for="firstname">First Name*</label>
-				<input type="text" id="firstname" name="firstname" maxlength="25" pattern="[A-Za-z ]+" title="Use alphabetic characters only." placeholder="Enter your first name" required>
+				<input type="text" id="firstname" name="firstname" maxlength="25" pattern="[A-Za-z ]+" title="Use alphabetic characters only." placeholder="Enter your first name" value="<?= htmlspecialchars($prefill["first"], ENT_QUOTES, "UTF-8") ?>" required>
 				<label for="lastname">Last Name*</label>
-				<input type="text" id="lastname" name="lastname" maxlength="25" pattern="[A-Za-z ]+" title="Use alphabetic characters only." placeholder="Enter your last name" required>
+				<input type="text" id="lastname" name="lastname" maxlength="25" pattern="[A-Za-z ]+" title="Use alphabetic characters only." placeholder="Enter your last name" value="<?= htmlspecialchars($prefill["last"], ENT_QUOTES, "UTF-8") ?>" required>
 			</p>
 			<p>
 				<label for="email">Email Address*</label>
-				<input type="email" id="email" name="email" placeholder="example@gmail.com" required>
+				<input type="email" id="email" name="email" placeholder="example@gmail.com" value="<?= htmlspecialchars($prefill["email"], ENT_QUOTES, "UTF-8") ?>" required>
 			</p>
 			<p>
 				<label for="phone">Phone Number*</label>
-				<input type="tel" id="phone" name="phone" maxlength="11" pattern="[0-9]{10,11}" title="Enter 10 or 11 digits, no spaces or hyphens." placeholder="e.g. 0123456789" required>
+				<input type="tel" id="phone" name="phone" maxlength="11" pattern="[0-9]{10,11}" title="Enter 10 or 11 digits, no spaces or hyphens." placeholder="e.g. 0123456789" value="<?= htmlspecialchars($prefill["phone"], ENT_QUOTES, "UTF-8") ?>" required>
 			</p>
 		</fieldset>
 		<fieldset>
@@ -61,46 +95,15 @@
 			<p>
 				<label for="family">Family</label>
 				<select id="family" name="family">
-					<option value="">Please select</option>
-					<option value="Dipterocarpaceae">Dipterocarpaceae</option>
-					<option value="Lauraceae">Lauraceae</option>
-					<option value="Burseraceae">Burseraceae</option>
-					<option value="Myristicaceae">Myristicaceae</option>
-					<option value="other">Other</option>
+					<option value="">Please select</option><?= $familyOptions ?><option value="other">Other</option>
 				</select>
 				<label for="genus">Genera</label>
 				<select id="genus" name="genus">
-					<option value="">Please select</option>
-					<option value="Vatica">Vatica</option>
-					<option value="Dipterocarpus">Dipterocarpus</option>
-					<option value="Actinodaphne">Actinodaphne</option>
-					<option value="Endiandra">Endiandra</option>
-					<option value="Canarium">Canarium</option>
-					<option value="Dacryodes">Dacryodes</option>
-					<option value="Horsfieldia">Horsfieldia</option>
-					<option value="Knema">Knema</option>
-					<option value="other">Other</option>
+					<option value="">Please select</option><?= $genusOptions ?><option value="other">Other</option>
 				</select>
 				<label for="species">Species</label>
 				<select id="species" name="species">
-					<option value="">Please select</option>
-					<option value="Vatica borneensis">Vatica borneensis</option>
-					<option value="Vatica flavida">Vatica flavida</option>
-					<option value="Dipterocarpus alatus">Dipterocarpus alatus</option>
-					<option value="Dipterocarpus grandiflorus">Dipterocarpus grandiflorus</option>
-					<option value="Actinodaphne mushaensis">Actinodaphne mushaensis</option>
-					<option value="Actinodaphne wightiana">Actinodaphne wightiana</option>
-					<option value="Endiandra sieberi">Endiandra sieberi</option>
-					<option value="Endiandra discolor">Endiandra discolor</option>
-					<option value="Canarium album">Canarium album</option>
-					<option value="Canarium australasicum">Canarium australasicum</option>
-					<option value="Dacryodes excelsa">Dacryodes excelsa</option>
-					<option value="Dacryodes rostrata">Dacryodes rostrata</option>
-					<option value="Horsfieldia irya">Horsfieldia irya</option>
-					<option value="Horsfieldia superba">Horsfieldia superba</option>
-					<option value="Knema attenuata">Knema attenuata</option>
-					<option value="Knema conferta">Knema conferta</option>
-					<option value="other">Other</option>
+					<option value="">Please select</option><?= $speciesOptions ?><option value="other">Other</option>
 				</select>
 			</p>
 		</fieldset>
@@ -109,15 +112,6 @@
 		<input type="submit" value="Submit">
 		<input type="reset" value="Reset">
 	</form>
-    <?php if ($enquirySuccess): ?>
-        <div class="contribution-success-backdrop">
-            <section class="contribution-success-popup" role="dialog" aria-modal="true" aria-labelledby="enquiry-success-title">
-                <h2 id="enquiry-success-title">Enquiry sent</h2>
-                <p><?= htmlspecialchars($enquiryMessage, ENT_QUOTES, "UTF-8") ?></p>
-                <a class="contribution-success-ok" href="enquiry.php">OK</a>
-            </section>
-        </div>
-    <?php endif; ?>
 	<?php
         include("footer.php");
         ?>

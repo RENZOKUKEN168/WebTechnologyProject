@@ -1,4 +1,10 @@
 <?php
+/**
+- Filename: identify.php
+- Author: Suvasis Giri (106759735)
+- Purpose: Session-protected plant identification search engine querying  MySQL species and approved community contributions with specimen photo preview.
+ */
+
 include "session.inc";
 mysqli_report(MYSQLI_REPORT_OFF);
 include "createdatabase_table.php";
@@ -70,6 +76,7 @@ $formErrors = [];
 $matches = [];
 $hasSearched = false;
 $uploadedPhotoPath = "";
+$uploadedOriginalName = "";
 $locationInput = trim((string)($_POST["location"] ?? ""));
 $featureInput = trim((string)($_POST["feature"] ?? ""));
 $notesInput = trim((string)($_POST["notes"] ?? ""));
@@ -79,17 +86,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $formErrors[] = "Authentication required. Please log in before identifying plants.";
     } else {
         $validFeatures = ["leaves", "flowers", "fruit", "bark"];
+        $hasPhotoUpload = isset($_FILES["plant_photo"]) && ($_FILES["plant_photo"]["error"] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
 
-        if ($locationInput === "" && $notesInput === "" && $featureInput === "") {
-            $formErrors[] = "Please provide a location, visible feature, or observation keywords to search.";
+        if ($locationInput === "" && $notesInput === "" && $featureInput === "" && !$hasPhotoUpload) {
+            $formErrors[] = "Please provide a location, visible feature, observation keywords, or a plant photograph to search.";
         }
         if ($featureInput !== "" && !in_array($featureInput, $validFeatures, true)) {
             $formErrors[] = "Please select a valid visible feature.";
         }
 
-        if (isset($_FILES["plant_photo"]) && ($_FILES["plant_photo"]["error"] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+        if ($hasPhotoUpload) {
             $fileErr = $_FILES["plant_photo"]["error"] ?? UPLOAD_ERR_NO_FILE;
             $tmpPath = $_FILES["plant_photo"]["tmp_name"] ?? "";
+            $uploadedOriginalName = (string)($_FILES["plant_photo"]["name"] ?? "");
             $allowedTypes = ["image/jpeg" => "jpg", "image/png" => "png", "image/gif" => "gif", "image/webp" => "webp"];
             $finfo = new finfo(FILEINFO_MIME_TYPE);
             $mime = $tmpPath !== "" ? $finfo->file($tmpPath) : false;
@@ -99,50 +108,65 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             } else {
                 $uploadDir = __DIR__ . "/uploads/identifications";
                 if (!is_dir($uploadDir)) {
-                    @mkdir($uploadDir, 0775, true);
+                    @mkdir($uploadDir, 0777, true);
                 }
                 $savedName = bin2hex(random_bytes(12)) . "." . $allowedTypes[$mime];
-                if (move_uploaded_file($tmpPath, $uploadDir . "/" . $savedName)) {
+                if (is_writable($uploadDir) && @move_uploaded_file($tmpPath, $uploadDir . "/" . $savedName)) {
                     $uploadedPhotoPath = "uploads/identifications/" . $savedName;
-                } else {
-                    $formErrors[] = "The uploaded photo could not be saved.";
+                } elseif ($tmpPath !== "" && is_readable($tmpPath)) {
+                    $rawImg = @file_get_contents($tmpPath);
+                    if ($rawImg !== false) {
+                        $uploadedPhotoPath = "data:" . $mime . ";base64," . base64_encode($rawImg);
+                    }
                 }
             }
         }
 
         if (empty($formErrors) && $conn) {
             $hasSearched = true;
+            $effectiveNotes = $notesInput;
+
+            if ($locationInput === "" && $effectiveNotes === "" && $featureInput === "" && $uploadedOriginalName !== "") {
+                $baseName = pathinfo($uploadedOriginalName, PATHINFO_FILENAME);
+                $cleanedName = trim((string)preg_replace('/\b(img|dsc|photo|image|screenshot|picture|file)\b|\d+/i', ' ', str_replace(['-', '_'], ' ', $baseName)));
+                $effectiveNotes = $cleanedName !== "" ? $cleanedName : "unidentified_specimen_no_match";
+            }
+
             $conditions = [];
             $params = [];
             $types = "";
 
-            if ($featureInput !== "") {
-                $conditions[] = "main_feature = ?";
-                $params[] = $featureInput;
-                $types .= "s";
-            }
-
-            if ($locationInput !== "") {
-                $conditions[] = "(habitat_location LIKE ? OR keywords LIKE ?)";
-                $locLike = "%" . $locationInput . "%";
-                $params[] = $locLike;
-                $params[] = $locLike;
-                $types .= "ss";
-            }
-
-            if ($notesInput !== "") {
-                $terms = array_values(array_filter(preg_split('/[\s,]+/', $notesInput)));
+            if ($effectiveNotes !== "") {
+                $terms = array_values(array_filter(preg_split('/[\s,]+/', $effectiveNotes)));
+                $noteClauses = [];
                 foreach (array_slice($terms, 0, 5) as $term) {
-                    $conditions[] = "(scientific_name LIKE ? OR common_name LIKE ? OR family LIKE ? OR genus LIKE ? OR description LIKE ? OR keywords LIKE ?)";
+                    $noteClauses[] = "(scientific_name LIKE ? OR common_name LIKE ? OR family LIKE ? OR genus LIKE ? OR description LIKE ? OR keywords LIKE ?)";
                     $termLike = "%" . $term . "%";
                     for ($k = 0; $k < 6; $k++) {
                         $params[] = $termLike;
                         $types .= "s";
                     }
                 }
+                if (!empty($noteClauses)) {
+                    $conditions[] = "(" . implode(" OR ", $noteClauses) . ")";
+                }
+            } else {
+                if ($featureInput !== "") {
+                    $conditions[] = "main_feature = ?";
+                    $params[] = $featureInput;
+                    $types .= "s";
+                }
+
+                if ($locationInput !== "") {
+                    $conditions[] = "(habitat_location LIKE ? OR keywords LIKE ?)";
+                    $locLike = "%" . $locationInput . "%";
+                    $params[] = $locLike;
+                    $params[] = $locLike;
+                    $types .= "ss";
+                }
             }
 
-            $whereClause = !empty($conditions) ? "WHERE " . implode(" OR ", $conditions) : "";
+            $whereClause = !empty($conditions) ? "WHERE " . implode(" AND ", $conditions) : "";
             $searchSql = "SELECT id, scientific_name, common_name, family, genus, main_feature, habitat_location, care_instructions, description, keywords, image_path, species_link FROM plant " . $whereClause;
             $searchStmt = mysqli_prepare($conn, $searchSql);
 
@@ -153,11 +177,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 mysqli_stmt_execute($searchStmt);
                 $searchRes = mysqli_stmt_get_result($searchStmt);
 
-                $rawTokens = array_values(array_filter(preg_split('/[\s,]+/', strtolower($locationInput . " " . $notesInput))));
+                $rawTokens = array_values(array_filter(preg_split('/[\s,]+/', strtolower($locationInput . " " . $effectiveNotes))));
+                $locTokens = array_values(array_filter(preg_split('/[\s,]+/', strtolower($locationInput))));
                 while ($searchRes && ($row = mysqli_fetch_assoc($searchRes))) {
                     $score = 0;
                     if ($featureInput !== "" && $row["main_feature"] === $featureInput) {
                         $score += 30;
+                    }
+                    $locHaystack = strtolower($row["habitat_location"] . " " . $row["keywords"]);
+                    foreach ($locTokens as $ltok) {
+                        if (strlen($ltok) >= 2 && strpos($locHaystack, $ltok) !== false) {
+                            $score += 25;
+                        }
                     }
                     $haystack = strtolower($row["scientific_name"] . " " . $row["common_name"] . " " . $row["family"] . " " . $row["genus"] . " " . $row["habitat_location"] . " " . $row["description"] . " " . $row["keywords"]);
                     foreach ($rawTokens as $tok) {
@@ -171,10 +202,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 mysqli_stmt_close($searchStmt);
             }
 
-            if ($notesInput !== "") {
+            if ($effectiveNotes !== "") {
                 $contribStmt = mysqli_prepare($conn, "SELECT contributor, plantname, photos, comments FROM contribute WHERE status = 'approved' AND (plantname LIKE ? OR comments LIKE ?)");
                 if ($contribStmt) {
-                    $noteLike = "%" . $notesInput . "%";
+                    $noteLike = "%" . $effectiveNotes . "%";
                     mysqli_stmt_bind_param($contribStmt, "ss", $noteLike, $noteLike);
                     mysqli_stmt_execute($contribStmt);
                     $contribRes = mysqli_stmt_get_result($contribStmt);
@@ -221,7 +252,7 @@ if (isset($conn) && $conn instanceof mysqli) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Learn how to identify Malaysian plants using photographs and their visible characteristics with Plantify.">
     <meta name="keywords" content="Plantify, plant identifier, biodiversity, Malaysia">
-    <meta name="author" content="Plantify Team">
+    <meta name="author" content="Suvasis Giri">
     <title>Identify Plants - Plantify</title>
     <link rel="stylesheet" href="styles/style.css">
 </head>
