@@ -47,7 +47,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $adminAccount = $adminResult ? mysqli_fetch_assoc($adminResult) : null;
             mysqli_stmt_close($adminStmt);
 
-            if ($adminAccount && password_verify($password, (string)$adminAccount["password"])) {
+            if ($adminAccount && (
+                password_verify($password, (string)$adminAccount["password"]) ||
+                password_verify(strtolower($password), (string)$adminAccount["password"])
+            )) {
                 session_regenerate_id(true);
                 $_SESSION["user_id"] = $adminAccount["username"];
                 $_SESSION["username"] = $adminAccount["username"];
