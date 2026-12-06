@@ -17,6 +17,28 @@ $hasSearch = $query !== "" || $family !== "" || $feature !== "";
 
 // Website pages that can be found by name or keyword.
 include "search_pages.inc";
+
+// An exact page or plant name (e.g. picked from the search suggestions) goes straight to that page.
+if ($query !== "" && $family === "" && $feature === "") {
+    foreach ($searchPages as $page) {
+        if (strcasecmp($page[0], $query) === 0) {
+            header("Location: " . $page[1]);
+            exit;
+        }
+    }
+    $exactStmt = mysqli_prepare($conn, "SELECT species_link FROM plant WHERE LOWER(scientific_name) = LOWER(?) OR LOWER(common_name) = LOWER(?) LIMIT 1");
+    if ($exactStmt) {
+        mysqli_stmt_bind_param($exactStmt, "ss", $query, $query);
+        mysqli_stmt_execute($exactStmt);
+        mysqli_stmt_bind_result($exactStmt, $speciesLink);
+        if (mysqli_stmt_fetch($exactStmt) && $speciesLink) {
+            header("Location: " . $speciesLink);
+            exit;
+        }
+        mysqli_stmt_close($exactStmt);
+    }
+}
+
 $pageMatches = [];
 if ($query !== "") {
     foreach ($searchPages as $page) {
