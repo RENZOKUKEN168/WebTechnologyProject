@@ -57,7 +57,7 @@
             </li>
             <li><strong>What a programmer needs to do:</strong>
                 <ol>
-                    <li>Enable the <em>Develop</em> menu in Safari. Allow Remote Automation</em> under <em>Develop &gt; Developer Settings</em>.</li>
+                    <li>Enable the <em>Develop</em> menu in Safari and check <em>Allow Remote Automation</em> under <em>Develop &gt; Developer Settings</em>.</li>
                     <li>Authorize Apple&rsquo;s built-in WebDriver binary once in Terminal via <code>sudo /usr/bin/safaridriver --enable</code> and install the Python client via <code>pip3 install selenium</code> in an external folder outside the PHP web root.</li>
                     <li>Write a Python test script using <code>webdriver.Safari()</code> and <code>WebDriverWait</code> to locate form inputs and result containers by ID and CSS selector (<code>#identifier-location</code>, <code>#identifier-notes</code>, <code>.admin-error</code>, <code>#identify-results .family-row</code>).</li>
                     <li>Execute the script against <code>http://localhost/WebTechnologyProject/</code> after updates to verify that all five test cases report <code>PASS 1/5</code> through <code>PASS 5/5</code>.</li>
@@ -129,6 +129,38 @@
             <li>Reference(s):
                 <a href="https://www.php.net/manual/en/mysqli-stmt.bind-param.php">PHP Manual &ndash; mysqli_stmt::bind_param</a>
                 <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/datalist">MDN Web Docs &ndash; datalist</a>
+            </li>
+        </ul>
+    </section>
+
+<!-- Suvasis- Updated Identify Section here -->
+    <section class="enhancement-format">
+        <h2>Dynamic MySQL Plant Identification &amp; Photo Upload</h2>
+        <ul>
+            <li>Logged-in users can upload a plant photograph (checked on the server via <code>finfo</code> MIME validation and a 5 MB limit) and search the <code>plantify_db</code> database by location, main visible feature, and observation keywords using parameterized <code>mysqli</code> prepared statements, returning ranked matches from both seeded species and approved community contributions.</li>
+            <li>Applied to:
+                <div class="ack-button">
+                    <a href="identify.php#identify-form">Identify form</a>
+                </div>
+            </li>
+            <li>Reference(s):
+                <a href="https://www.php.net/manual/en/mysqli.prepare.php">PHP Manual &ndash; mysqli::prepare</a>,
+                <a href="https://www.php.net/manual/en/class.finfo.php">PHP Manual &ndash; Fileinfo</a>
+            </li>
+        </ul>
+    </section>
+
+    <section class="enhancement-format">
+        <h2>Role-Based Database Login Authentication</h2>
+        <ul>
+            <li>Users and administrators sign in through a single login form checked against the MySQL <code>user</code> and <code>admin</code> tables using prepared statements and <code>password_verify()</code>, regenerating the session ID and redirecting based on account role.</li>
+            <li>Applied to:
+                <div class="ack-button">
+                    <a href="login.php#form">Login</a>
+                </div>
+            </li>
+            <li>Reference(s):
+                <a href="https://www.php.net/manual/en/function.password-verify.php">PHP Manual &ndash; password_verify</a>
             </li>
         </ul>
     </section>
@@ -372,37 +404,6 @@
                 </div>
             </li>
             <li>Reference(s): <a href="https://www.w3schools.com/howto/howto_css_display_element_hover.asp">Display an Element on Hover</a></li>
-        </ul>
-    </section>
-<!-- Suvasis- Updated Identify Section here -->
-    <section class="enhancement-format">
-        <h2>Dynamic MySQL Plant Identification &amp; Photo Upload</h2>
-        <ul>
-            <li>Logged-in users can upload a plant photograph (checked on the server via <code>finfo</code> MIME validation and a 5 MB limit) and search the <code>plantify_db</code> database by location, main visible feature, and observation keywords using parameterized <code>mysqli</code> prepared statements, returning ranked matches from both seeded species and approved community contributions.</li>
-            <li>Applied to:
-                <div class="ack-button">
-                    <a href="identify.php#identify-form">Identify form</a>
-                </div>
-            </li>
-            <li>Reference(s):
-                <a href="https://www.php.net/manual/en/mysqli.prepare.php">PHP Manual &ndash; mysqli::prepare</a>,
-                <a href="https://www.php.net/manual/en/class.finfo.php">PHP Manual &ndash; Fileinfo</a>
-            </li>
-        </ul>
-    </section>
-
-    <section class="enhancement-format">
-        <h2>Role-Based Database Login Authentication</h2>
-        <ul>
-            <li>Users and administrators sign in through a single login form checked against the MySQL <code>user</code> and <code>admin</code> tables using prepared statements and <code>password_verify()</code>, regenerating the session ID and redirecting based on account role.</li>
-            <li>Applied to:
-                <div class="ack-button">
-                    <a href="login.php#form">Login</a>
-                </div>
-            </li>
-            <li>Reference(s):
-                <a href="https://www.php.net/manual/en/function.password-verify.php">PHP Manual &ndash; password_verify</a>
-            </li>
         </ul>
     </section>
 <?php
