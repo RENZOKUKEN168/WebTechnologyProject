@@ -18,16 +18,6 @@
         include("header.php");
         ?>
 
-    <section class="enhancement-format" id="top">
-        <h1>PHP &amp; MySQL Enhancements</h1>
-        <p>Below are the PHP / MySQL enhancements that go beyond the specified requirements. For each one we explain how it goes beyond the requirements and what a programmer needs to do to implement it.</p>
-        <div class="ack-button">
-            <a href="#anti-spam">Anti-Spam Feature</a>
-            <a href="#plant-search">Plants Search Feature</a>
-            <a href="#plant-identification">Plant Identification</a>
-        </div>
-    </section>
-
     <section class="enhancement-format" id="anti-spam">
         <h2>1. Anti-Spam Feature </h2>
         <ul>
