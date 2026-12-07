@@ -373,6 +373,37 @@
             </li>
         </ul>
     </section>
+    <section class="enhancement-format" id="web-ui-testing">
+        <h2>Web UI Testing Tool &ndash; Selenium WebDriver</h2>
+        <ul>
+            <li><strong>How it goes beyond the requirements:</strong>
+                Instead of relying solely on repetitive manual form clicking after code updates, this enhancement integrates an automated end-to-end Web UI testing suite using Selenium WebDriver with Python and Apple&rsquo;s native <code>safaridriver</code> on macOS. Running against the live local Apache and MySQL application, the external script (<code>test_plantify_safari.py</code>) launches an isolated Safari automation window and executes five automated assertions: verifying logged-out access gating on <code>identify.php</code>, checking invalid login error banners (<code>.admin-error</code>) on <code>login.php</code>, confirming authenticated session redirection to <code>index.php</code>, validating multi-filter species queries (<code>Sarawak</code>, <code>leaves</code>, <code>vatica</code>) inside <code>#identify-results</code>, and confirming non-plant keywords (<code>sock</code>) return zero matches.
+            </li>
+            <li><strong>What a programmer needs to do:</strong>
+                <ol>
+                    <li>Enable the <em>Develop</em> menu in Safari. Allow Remote Automation</em> under <em>Develop &gt; Developer Settings</em>.</li>
+                    <li>Authorize Apple&rsquo;s built-in WebDriver binary once in Terminal via <code>sudo /usr/bin/safaridriver --enable</code> and install the Python client via <code>pip3 install selenium</code> in an external folder outside the PHP web root.</li>
+                    <li>Write a Python test script using <code>webdriver.Safari()</code> and <code>WebDriverWait</code> to locate form inputs and result containers by ID and CSS selector (<code>#identifier-location</code>, <code>#identifier-notes</code>, <code>.admin-error</code>, <code>#identify-results .family-row</code>).</li>
+                    <li>Execute the script against <code>http://localhost/WebTechnologyProject/</code> after updates to verify that all five test cases report <code>PASS 1/5</code> through <code>PASS 5/5</code>.</li>
+                </ol>
+            </li>
+            <li><strong>Video Tutorial:</strong>
+                <a href="https://www.youtube.com/watch?v=3_iM4BsKDas">Automated Web UI Testing Tutorial on Plantify (Selenium WebDriver + Safari)</a>
+            </li>
+            <li>Applied to:
+                <div class="ack-button">
+                    <a href="login.php#form">Login page</a>
+                    <a href="identify.php#identify-form">Identify page</a>
+                    <a href="index.php">Index redirect</a>
+                    <a href="enhancement2.php#web-ui-testing">Enhancement 2</a>
+                </div>
+            </li>
+            <li>Reference(s):
+                <a href="https://www.selenium.dev/documentation/webdriver/">Selenium WebDriver Documentation</a>
+                <a href="https://developer.apple.com/documentation/webkit/testing-with-webdriver-in-safari">Apple Developer &ndash; Testing with WebDriver in Safari</a>
+            </li>
+        </ul>
+    </section>
 <?php
     include("footer.php");
     ?>
