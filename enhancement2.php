@@ -19,7 +19,7 @@
         ?>
 
     <section class="enhancement-format" id="#">
-        <h1>Enhancements</h1>
+        <h1>Enhancements 2</h1>
         <p>Below are the enhancements applied.</p>
     </section>
 
