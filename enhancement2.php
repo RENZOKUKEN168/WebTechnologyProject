@@ -23,6 +23,116 @@
         <p>Below are the enhancements applied.</p>
     </section>
 
+    <section class="enhancement-format" id="plant-identification">
+        <h2>Plant Identification </h2>
+        <ul>
+            <li><strong>How it goes beyond the requirements:</strong>
+                The Identify page is more than a static form. A logged-in user describes a plant they found (location, main visible feature and observation keywords) and may upload a photograph. The page searches the <code>plant</code> table in MySQL, and also the approved community contributions, and shows the matching plants with their details, such as common name, family, genus, habitat, description and care instructions. Users who are not logged in are asked to log in first. Uploaded photographs are checked on the server (real file type and a 5 MB limit) before they are accepted.</li>
+            <li><strong>What a programmer needs to do:</strong>
+                <ol>
+                    <li>Create the MySQL table <code>plant</code> and fill it with the plants, including care instructions and an image path for each one.</li>
+                    <li>On <code>identify.php</code>, check that the user is logged in using the session before processing the form.</li>
+                    <li>Validate the submitted values on the server: the feature must be one of the allowed options, and an uploaded photo must be a real image checked with <code>finfo</code> and under 5 MB.</li>
+                    <li>Build the <code>WHERE</code> clause from whichever fields the user filled in, run it as a prepared statement, and also search the approved rows of the <code>contribute</code> table.</li>
+                    <li>Display each match with its photo and details, or a friendly message when nothing matches.</li>
+                </ol>
+            </li>
+            <li>Applied to:
+                <div class="ack-button">
+                    <a href="identify.php#identify-form">Identify form</a>
+                </div>
+            </li>
+            <li>Reference(s):
+                <a href="https://www.php.net/manual/en/class.finfo.php">PHP Manual &ndash; Fileinfo</a>
+                <a href="https://www.php.net/manual/en/mysqli.prepare.php">PHP Manual &ndash; mysqli::prepare</a>
+            </li>
+        </ul>
+    </section>
+
+    <section class="enhancement-format" id="web-ui-testing">
+        <h2>Web UI Testing Tool &ndash; Selenium WebDriver</h2>
+        <ul>
+            <li><strong>How it goes beyond the requirements:</strong>
+                Instead of relying solely on repetitive manual form clicking after code updates, this enhancement integrates an automated end-to-end Web UI testing suite using Selenium WebDriver with Python and Apple&rsquo;s native <code>safaridriver</code> on macOS. Running against the live local Apache and MySQL application, the external script (<code>test_plantify_safari.py</code>) launches an isolated Safari automation window and executes five automated assertions: verifying logged-out access gating on <code>identify.php</code>, checking invalid login error banners (<code>.admin-error</code>) on <code>login.php</code>, confirming authenticated session redirection to <code>index.php</code>, validating multi-filter species queries (<code>Sarawak</code>, <code>leaves</code>, <code>vatica</code>) inside <code>#identify-results</code>, and confirming non-plant keywords (<code>eg: sock</code>) return zero matches.
+            </li>
+            <li><strong>What a programmer needs to do:</strong>
+                <ol>
+                    <li>Enable the <em>Develop</em> menu in Safari. Allow Remote Automation</em> under <em>Develop &gt; Developer Settings</em>.</li>
+                    <li>Authorize Apple&rsquo;s built-in WebDriver binary once in Terminal via <code>sudo /usr/bin/safaridriver --enable</code> and install the Python client via <code>pip3 install selenium</code> in an external folder outside the PHP web root.</li>
+                    <li>Write a Python test script using <code>webdriver.Safari()</code> and <code>WebDriverWait</code> to locate form inputs and result containers by ID and CSS selector (<code>#identifier-location</code>, <code>#identifier-notes</code>, <code>.admin-error</code>, <code>#identify-results .family-row</code>).</li>
+                    <li>Execute the script against <code>http://localhost/WebTechnologyProject/</code> after updates to verify that all five test cases report <code>PASS 1/5</code> through <code>PASS 5/5</code>.</li>
+                </ol>
+            </li>
+            <li><strong>Video Tutorial:</strong>
+                <a href="https://www.youtube.com/watch?v=3_iM4BsKDas">Automated Web UI Testing Tutorial on Plantify (Selenium WebDriver + Safari)</a>
+            </li>
+            <li>Applied to:
+                <div class="ack-button">
+                    <a href="login.php#form">Login page</a>
+                    <a href="identify.php#identify-form">Identify page</a>
+                    <a href="index.php">Index redirect</a>
+                    <a href="enhancement2.php#web-ui-testing">Enhancement 2</a>
+                </div>
+            </li>
+            <li>Reference(s):
+                <a href="https://www.selenium.dev/documentation/webdriver/">Selenium WebDriver Documentation</a>
+                <a href="https://developer.apple.com/documentation/webkit/testing-with-webdriver-in-safari">Apple Developer &ndash; Testing with WebDriver in Safari</a>
+            </li>
+        </ul>
+    </section>
+
+    <section class="enhancement-format" id="anti-spam">
+        <h2>Anti-Spam Feature </h2>
+        <ul>
+            <li><strong>How it goes beyond the requirements:</strong>
+                The specified enquiry form only saves what a visitor sends. With this enhancement the website also protects itself from spam. If the same visitor submits the enquiry form too many times in a short period (more than 3 submissions within 5 minutes), access to the whole website is disabled for that visitor for 10 minutes. The visitor sees an &ldquo;Access temporarily disabled&rdquo; page telling them how many minutes remain, and the server replies with HTTP status 429 and a <code>Retry-After</code> header. Administrators who are already logged in are not blocked.</li>
+            <li><strong>What a programmer needs to do:</strong>
+                <ol>
+                    <li>Create a MySQL table <code>spam_block</code> with the columns <code>ip</code> (primary key), <code>attempts</code>, <code>window_start</code> and <code>blocked_until</code>. This is done in <code>createdatabase_table.php</code>.</li>
+                    <li>Create <code>antispam.php</code> with the limits (maximum attempts, time window and block length) and functions to read the visitor's IP address (<code>$_SERVER["REMOTE_ADDR"]</code>), record an attempt with <code>REPLACE INTO</code>, return the seconds left on a block, and show the block page.</li>
+                    <li>In <code>enquiry_process.php</code>, call <code>spam_record_attempt()</code> before the enquiry is validated and saved, and stop with the block page if it returns a number of seconds.</li>
+                    <li>In <code>header.php</code>, which every page includes, call <code>spam_seconds_left()</code> and show the block page if the visitor is still blocked, so the whole website is disabled for the block period.</li>
+                </ol>
+            </li>
+            <li>Applied to:
+                <div class="ack-button">
+                    <a href="enquiry.php#form">Enquiry form</a>
+                    <a href="enhancement2.php#header">Site-wide header check</a>
+                </div>
+            </li>
+            <li>Reference(s):
+                <a href="https://www.php.net/manual/en/mysqli.prepare.php">PHP Manual &ndash; mysqli::prepare</a>
+                <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429">MDN Web Docs &ndash; 429 Too Many Requests</a>
+            </li>
+        </ul>
+    </section>
+
+    <section class="enhancement-format" id="plant-search">
+        <h2>Plants Search Feature </h2>
+        <ul>
+            <li><strong>How it goes beyond the requirements:</strong>
+                Visitors can search the website from a search box in the header. They can search by keyword (scientific name, common name, family, genus, description, keywords or habitat) and narrow the results with two filters: plant family and main feature (leaves, flowers, fruit or bark). The results show matching plants from the database together with matching website pages. While typing, the search box suggests page names and plant names, and choosing an exact name goes straight to that page or species.</li>
+            <li><strong>What a programmer needs to do:</strong>
+                <ol>
+                    <li>Create a MySQL table <code>plant</code> holding the searchable plant details (names, family, genus, main feature, habitat, keywords, image and species page link) and fill it with the plants.</li>
+                    <li>Create <code>search_pages.inc</code>, a list of the website's pages with titles, links and keywords, so pages can be found by the same search.</li>
+                    <li>Create <code>search.php</code>. It reads the keyword, family and feature from the query string, runs one prepared <code>SELECT ... LIKE ?</code> statement against the <code>plant</code> table, searches the page list, and shows the results as cards. Using prepared statements prevents SQL injection.</li>
+                    <li>In <code>header.php</code>, turn the search box into a form that sends <code>q</code> to <code>search.php</code>, and fill a <code>&lt;datalist&gt;</code> with page and plant names from the database for the suggestions.</li>
+                </ol>
+            </li>
+            <li>Applied to:
+                <div class="ack-button">
+                    <a href="search.php">Search page</a>
+                    <a href="enhancement2.php#header">Header search box</a>
+                </div>
+            </li>
+            <li>Reference(s):
+                <a href="https://www.php.net/manual/en/mysqli-stmt.bind-param.php">PHP Manual &ndash; mysqli_stmt::bind_param</a>
+                <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/datalist">MDN Web Docs &ndash; datalist</a>
+            </li>
+        </ul>
+    </section>
+
     <section class="enhancement-format">
         <h2>Dropdown bar</h2>
         <ul>
@@ -292,115 +402,6 @@
             </li>
             <li>Reference(s):
                 <a href="https://www.php.net/manual/en/function.password-verify.php">PHP Manual &ndash; password_verify</a>
-            </li>
-        </ul>
-    </section>
-
-    <section class="enhancement-format" id="anti-spam">
-        <h2>Anti-Spam Feature </h2>
-        <ul>
-            <li><strong>How it goes beyond the requirements:</strong>
-                The specified enquiry form only saves what a visitor sends. With this enhancement the website also protects itself from spam. If the same visitor submits the enquiry form too many times in a short period (more than 3 submissions within 5 minutes), access to the whole website is disabled for that visitor for 10 minutes. The visitor sees an &ldquo;Access temporarily disabled&rdquo; page telling them how many minutes remain, and the server replies with HTTP status 429 and a <code>Retry-After</code> header. Administrators who are already logged in are not blocked.</li>
-            <li><strong>What a programmer needs to do:</strong>
-                <ol>
-                    <li>Create a MySQL table <code>spam_block</code> with the columns <code>ip</code> (primary key), <code>attempts</code>, <code>window_start</code> and <code>blocked_until</code>. This is done in <code>createdatabase_table.php</code>.</li>
-                    <li>Create <code>antispam.php</code> with the limits (maximum attempts, time window and block length) and functions to read the visitor's IP address (<code>$_SERVER["REMOTE_ADDR"]</code>), record an attempt with <code>REPLACE INTO</code>, return the seconds left on a block, and show the block page.</li>
-                    <li>In <code>enquiry_process.php</code>, call <code>spam_record_attempt()</code> before the enquiry is validated and saved, and stop with the block page if it returns a number of seconds.</li>
-                    <li>In <code>header.php</code>, which every page includes, call <code>spam_seconds_left()</code> and show the block page if the visitor is still blocked, so the whole website is disabled for the block period.</li>
-                </ol>
-            </li>
-            <li>Applied to:
-                <div class="ack-button">
-                    <a href="enquiry.php#form">Enquiry form</a>
-                    <a href="enhancement2.php#header">Site-wide header check</a>
-                </div>
-            </li>
-            <li>Reference(s):
-                <a href="https://www.php.net/manual/en/mysqli.prepare.php">PHP Manual &ndash; mysqli::prepare</a>
-                <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429">MDN Web Docs &ndash; 429 Too Many Requests</a>
-            </li>
-        </ul>
-    </section>
-
-    <section class="enhancement-format" id="plant-search">
-        <h2>Plants Search Feature </h2>
-        <ul>
-            <li><strong>How it goes beyond the requirements:</strong>
-                Visitors can search the website from a search box in the header. They can search by keyword (scientific name, common name, family, genus, description, keywords or habitat) and narrow the results with two filters: plant family and main feature (leaves, flowers, fruit or bark). The results show matching plants from the database together with matching website pages. While typing, the search box suggests page names and plant names, and choosing an exact name goes straight to that page or species.</li>
-            <li><strong>What a programmer needs to do:</strong>
-                <ol>
-                    <li>Create a MySQL table <code>plant</code> holding the searchable plant details (names, family, genus, main feature, habitat, keywords, image and species page link) and fill it with the plants.</li>
-                    <li>Create <code>search_pages.inc</code>, a list of the website's pages with titles, links and keywords, so pages can be found by the same search.</li>
-                    <li>Create <code>search.php</code>. It reads the keyword, family and feature from the query string, runs one prepared <code>SELECT ... LIKE ?</code> statement against the <code>plant</code> table, searches the page list, and shows the results as cards. Using prepared statements prevents SQL injection.</li>
-                    <li>In <code>header.php</code>, turn the search box into a form that sends <code>q</code> to <code>search.php</code>, and fill a <code>&lt;datalist&gt;</code> with page and plant names from the database for the suggestions.</li>
-                </ol>
-            </li>
-            <li>Applied to:
-                <div class="ack-button">
-                    <a href="search.php">Search page</a>
-                    <a href="enhancement2.php#header">Header search box</a>
-                </div>
-            </li>
-            <li>Reference(s):
-                <a href="https://www.php.net/manual/en/mysqli-stmt.bind-param.php">PHP Manual &ndash; mysqli_stmt::bind_param</a>
-                <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/datalist">MDN Web Docs &ndash; datalist</a>
-            </li>
-        </ul>
-    </section>
-
-    <section class="enhancement-format" id="plant-identification">
-        <h2>Plant Identification </h2>
-        <ul>
-            <li><strong>How it goes beyond the requirements:</strong>
-                The Identify page is more than a static form. A logged-in user describes a plant they found (location, main visible feature and observation keywords) and may upload a photograph. The page searches the <code>plant</code> table in MySQL, and also the approved community contributions, and shows the matching plants with their details, such as common name, family, genus, habitat, description and care instructions. Users who are not logged in are asked to log in first. Uploaded photographs are checked on the server (real file type and a 5 MB limit) before they are accepted.</li>
-            <li><strong>What a programmer needs to do:</strong>
-                <ol>
-                    <li>Create the MySQL table <code>plant</code> and fill it with the plants, including care instructions and an image path for each one.</li>
-                    <li>On <code>identify.php</code>, check that the user is logged in using the session before processing the form.</li>
-                    <li>Validate the submitted values on the server: the feature must be one of the allowed options, and an uploaded photo must be a real image checked with <code>finfo</code> and under 5 MB.</li>
-                    <li>Build the <code>WHERE</code> clause from whichever fields the user filled in, run it as a prepared statement, and also search the approved rows of the <code>contribute</code> table.</li>
-                    <li>Display each match with its photo and details, or a friendly message when nothing matches.</li>
-                </ol>
-            </li>
-            <li>Applied to:
-                <div class="ack-button">
-                    <a href="identify.php#identify-form">Identify form</a>
-                </div>
-            </li>
-            <li>Reference(s):
-                <a href="https://www.php.net/manual/en/class.finfo.php">PHP Manual &ndash; Fileinfo</a>
-                <a href="https://www.php.net/manual/en/mysqli.prepare.php">PHP Manual &ndash; mysqli::prepare</a>
-            </li>
-        </ul>
-    </section>
-    <section class="enhancement-format" id="web-ui-testing">
-        <h2>Web UI Testing Tool &ndash; Selenium WebDriver</h2>
-        <ul>
-            <li><strong>How it goes beyond the requirements:</strong>
-                Instead of relying solely on repetitive manual form clicking after code updates, this enhancement integrates an automated end-to-end Web UI testing suite using Selenium WebDriver with Python and Apple&rsquo;s native <code>safaridriver</code> on macOS. Running against the live local Apache and MySQL application, the external script (<code>test_plantify_safari.py</code>) launches an isolated Safari automation window and executes five automated assertions: verifying logged-out access gating on <code>identify.php</code>, checking invalid login error banners (<code>.admin-error</code>) on <code>login.php</code>, confirming authenticated session redirection to <code>index.php</code>, validating multi-filter species queries (<code>Sarawak</code>, <code>leaves</code>, <code>vatica</code>) inside <code>#identify-results</code>, and confirming non-plant keywords (<code>eg: sock</code>) return zero matches.
-            </li>
-            <li><strong>What a programmer needs to do:</strong>
-                <ol>
-                    <li>Enable the <em>Develop</em> menu in Safari. Allow Remote Automation</em> under <em>Develop &gt; Developer Settings</em>.</li>
-                    <li>Authorize Apple&rsquo;s built-in WebDriver binary once in Terminal via <code>sudo /usr/bin/safaridriver --enable</code> and install the Python client via <code>pip3 install selenium</code> in an external folder outside the PHP web root.</li>
-                    <li>Write a Python test script using <code>webdriver.Safari()</code> and <code>WebDriverWait</code> to locate form inputs and result containers by ID and CSS selector (<code>#identifier-location</code>, <code>#identifier-notes</code>, <code>.admin-error</code>, <code>#identify-results .family-row</code>).</li>
-                    <li>Execute the script against <code>http://localhost/WebTechnologyProject/</code> after updates to verify that all five test cases report <code>PASS 1/5</code> through <code>PASS 5/5</code>.</li>
-                </ol>
-            </li>
-            <li><strong>Video Tutorial:</strong>
-                <a href="https://www.youtube.com/watch?v=3_iM4BsKDas">Automated Web UI Testing Tutorial on Plantify (Selenium WebDriver + Safari)</a>
-            </li>
-            <li>Applied to:
-                <div class="ack-button">
-                    <a href="login.php#form">Login page</a>
-                    <a href="identify.php#identify-form">Identify page</a>
-                    <a href="index.php">Index redirect</a>
-                    <a href="enhancement2.php#web-ui-testing">Enhancement 2</a>
-                </div>
-            </li>
-            <li>Reference(s):
-                <a href="https://www.selenium.dev/documentation/webdriver/">Selenium WebDriver Documentation</a>
-                <a href="https://developer.apple.com/documentation/webkit/testing-with-webdriver-in-safari">Apple Developer &ndash; Testing with WebDriver in Safari</a>
             </li>
         </ul>
     </section>
