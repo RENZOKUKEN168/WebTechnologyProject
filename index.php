@@ -154,7 +154,7 @@
         <div class='footer-grid'>
             <section class='footer-brand' aria-label='About Plantify'>
                 <img src='images/plantify_logo.png' alt='Plantify' width='2160' height='728'>
-                <p>Explore. Learn. Appreciate.<br>Plants make our world greener, healthier and more beautiful.<br><a href="https://www.youtube.com/watch?v=xHol7u90Bew">Youtube Video</a></p>
+                <p>Explore. Learn. Appreciate.<br>Plants make our world greener, healthier and more beautiful.<br><a href="https://www.youtube.com/watch?v=xHol7u90Bew">Youtube Video</a><br><a href="https://www.youtube.com/watch?v=1pEYr3eAUWI">Assign2 Video</a></p>
             </section>
             <section>
                 <h2>Contact Us</h2>
